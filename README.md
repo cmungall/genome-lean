@@ -39,6 +39,10 @@ a build without the additional audit, or `just` to list commands. The recipes
 also find tools in elan's installation directory. The script remains directly
 usable as `bash scripts/check.sh` when `lake` is on `PATH`.
 
+A separate [Claude Code Review workflow](.github/workflows/claude-code-review.yml)
+reviews pull requests using Claude Fable 5.1. It requires the Claude GitHub App
+and `CLAUDE_CODE_OAUTH_TOKEN` repository secret; see [review setup](docs/code-review.md).
+
 These checks establish that the stated theorems follow from the definitions and
 allowed axioms. They do not establish that every definition captures the intended
 biology, that the specification covers every case, or that changing both a
