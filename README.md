@@ -1,13 +1,15 @@
 # GenomeLean
 
-A Lean 4 library for finite genomic coordinates, interval relations, splicing,
-coding sequences, reference-checked edits, and partial assembly mappings.
-The first end-to-end example proves that a genomic SNV projects through a
-two-exon transcript and preserves its translated sequence.
+A Lean 4 library of checked biological models, organized into independent
+`Genome` and `Biochemistry` domains. Genomics covers finite coordinates,
+interval relations, splicing, coding sequences, reference-checked edits, and
+partial assembly mappings. Biochemistry starts with exact reaction stoichiometry
+and conservation of atoms and charge.
 
-The implementation follows [the implementation plan](docs/genomelean_implementation_plan.docx).
-All eleven phases have compiling modules and checked examples. This is a small
-formal model, not an annotation pipeline or a complete model of molecular biology.
+The genomic implementation follows [the implementation plan](docs/genomelean_implementation_plan.docx).
+All eleven genomic phases have compiling modules and checked examples. These
+are small formal models, not an annotation pipeline or a complete model of
+molecular biology.
 
 ## Build and verify
 
@@ -26,7 +28,8 @@ is substantial; subsequent builds reuse it.
 `just test` runs `scripts/check.sh`, which:
 
 1. Rejects `sorry`, `admit`, additional `axiom` declarations, and `native_decide`.
-2. Requires every module to be imported by `GenomeLean.lean`, so none escape the audit.
+2. Discovers first-party Lean modules across all domains and requires their
+   inclusion in `Tests.All`, so new directories cannot silently escape the audit.
 3. Builds all modules, proofs, and checked examples; compiler warnings are errors.
 4. Audits the transitive axioms of project declarations, including private ones.
    Only Lean's standard `propext`, `Classical.choice`, and `Quot.sound` are allowed.
@@ -45,9 +48,37 @@ results in examples, and add a regression example for each discovered defect.
 For example, an incorrect identity function is involutive too; involution alone
 would not establish the intended DNA complement mapping.
 
-Import the complete library with `import GenomeLean`, or import individual modules.
+Import the public domain libraries with `import Genome` or `import Biochemistry`,
+or import individual modules. `import GenomeLean` remains a compatibility import
+for the genomic library. These public imports exclude examples; `Tests.All`
+collects every library module and checked example for CI.
 
-## Acceptance example
+## Organization
+
+`Genome/` and `Biochemistry/` are sibling domain roots in one Lake package.
+Examples live with their domain or subsystem, such as `Genome/Examples/` and
+`Biochemistry/Examples/`. The global `Tests.All` entry point gathers them for
+verification. Format adapters and applications can be added without making the
+biological core depend on file formats. See [repository organization](docs/organization.md)
+for dependency rules and how to add a module.
+
+## Biochemistry MVP
+
+The initial model separates species identity from elemental composition and
+signed integer charge. Reactions specify nonnegative integer coefficients on
+each side over a finite species type. A balance checker decides whether every
+element and total charge are conserved, with a proof connecting its Boolean
+result to the declarative balance predicate.
+
+The library also provides signed net coefficients, reaction reversal, and
+scaling. Local checked examples cover [water formation and charge balance](Biochemistry/Examples/Reactions.lean)
+and [ATP hydrolysis](Biochemistry/Examples/ATPHydrolysis.lean), together with
+malformed reactions. Conservation describes the
+declared equation; it does not establish kinetics or thermodynamic feasibility.
+See [the biochemistry model](docs/biochemistry.md) for assumptions, examples,
+and the path toward metabolic networks.
+
+## Genomic acceptance example
 
 [`Genome/Examples/ToyTranscript.lean`](Genome/Examples/ToyTranscript.lean)
 uses the following forward-strand sequence:
@@ -76,7 +107,7 @@ The examples also reject wrong reference alleles, intronic and crossing edits,
 exon-boundary insertions, unsupported replacements, assembly gaps, and ambiguous
 assembly mappings.
 
-## Modules and checked properties
+## Genomic modules and checked properties
 
 | Phase | Modules | Main checked properties |
 | --- | --- | --- |

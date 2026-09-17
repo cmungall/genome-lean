@@ -5,7 +5,7 @@ export PATH := env("PATH") + ":" + (env("ELAN_HOME", env("HOME") / ".elan") / "b
 default:
     @just --list
 
-# Build every module and example, reject incomplete proofs, and audit axioms.
+# Check all first-party modules and examples, reject incomplete proofs, and audit axioms.
 test:
     bash scripts/check.sh
 

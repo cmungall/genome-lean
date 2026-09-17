@@ -1,22 +1,3 @@
-import Genome.Coord.Space
-import Genome.Coord.Span
-import Genome.Coord.Allen
-import Genome.Coord.GIA
-import Genome.Strand
-import Genome.Seq.Base
-import Genome.Seq.ReverseComplement
-import Genome.Seq.Codon
-import Genome.Seq.GeneticCode
-import Genome.Transcript.Splice
-import Genome.Transcript.CDS
-import Genome.Variant.Edit
-import Genome.Variant.Effect
-import Genome.Assembly.Block
-import Genome.Assembly.Chain
-import Genome.Feature.Basic
-import Genome.SO.Terms
-import Genome.SO.Realizes
-import Genome.Examples.AllenRelations
-import Genome.Examples.Boundaries
-import Genome.Examples.ToyTranscript
-import Genome.Examples.MinusTranscript
+import Genome
+
+/-! Compatibility entry point for the genomic library. New code can import `Genome`. -/
