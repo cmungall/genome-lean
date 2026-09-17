@@ -11,24 +11,39 @@ formal model, not an annotation pipeline or a complete model of molecular biolog
 
 ## Build and verify
 
-Install [elan](https://github.com/leanprover/elan), with its `bin` directory on
-`PATH`, then run:
+Install [elan](https://github.com/leanprover/elan) and
+[just](https://just.systems/man/en/packages.html), then run:
 
 ```sh
-lake exe cache get
-lake build
-bash scripts/check.sh
+just cache  # First setup: download the compiled Mathlib dependencies.
+just test   # The same verification target used by GitHub Actions.
 ```
 
 `lean-toolchain` selects Lean **4.24.0**. Mathlib **v4.24.0** and all transitive
 dependencies are pinned by `lake-manifest.json`. The initial Mathlib cache download
 is substantial; subsequent builds reuse it.
 
-`lake build` checks every module under `Genome/`, including the examples.
-`scripts/check.sh` additionally rejects proof placeholders and audits the
-transitive axioms of imported project declarations, including private declarations.
-Only Lean's standard `propext`, `Classical.choice`, and `Quot.sound` are allowed.
-Compiler warnings fail the build. GitHub Actions runs the same check.
+`just test` runs `scripts/check.sh`, which:
+
+1. Rejects `sorry`, `admit`, additional `axiom` declarations, and `native_decide`.
+2. Requires every module to be imported by `GenomeLean.lean`, so none escape the audit.
+3. Builds all modules, proofs, and checked examples; compiler warnings are errors.
+4. Audits the transitive axioms of project declarations, including private ones.
+   Only Lean's standard `propext`, `Classical.choice`, and `Quot.sound` are allowed.
+
+GitHub Actions runs `just test` on pushes and pull requests. Use `just build` for
+a build without the additional audit, or `just` to list commands. The recipes
+also find tools in elan's installation directory. The script remains directly
+usable as `bash scripts/check.sh` when `lake` is on `PATH`.
+
+These checks establish that the stated theorems follow from the definitions and
+allowed axioms. They do not establish that every definition captures the intended
+biology, that the specification covers every case, or that changing both a
+definition and its tests preserves the intended behavior. Review the definitions
+and theorem statements against sources, keep independently specified expected
+results in examples, and add a regression example for each discovered defect.
+For example, an incorrect identity function is involutive too; involution alone
+would not establish the intended DNA complement mapping.
 
 Import the complete library with `import GenomeLean`, or import individual modules.
 

@@ -1,5 +1,16 @@
 import Genome.Coord.Allen
 
+/-!
+# Genome Interval Algebra
+
+Genomic interval predicates expressed as unions of Allen relations.
+
+## Reference
+
+Mungall, C. *Formalization of Genome Interval Relations*.
+bioRxiv preprint, 2014. DOI: [10.1101/006650](https://doi.org/10.1101/006650).
+-/
+
 namespace Genome.GIA
 
 /-- Upstream includes abutment and uses forward coordinates, independently of strand. -/

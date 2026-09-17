@@ -8,7 +8,9 @@ run_cmd do
   let env ← getEnv
   let names := env.constants.toList.filter (fun (n, _) =>
     match env.getModuleIdxFor? n with
-    | some idx => (`Genome).isPrefixOf env.header.moduleNames[idx.toNat]!
+    | some idx =>
+      let moduleName := env.header.moduleNames[idx.toNat]!
+      moduleName == `GenomeLean || (`Genome).isPrefixOf moduleName
     | none => false)
   if names.isEmpty then
     throwError "No Genome declarations were found to audit."
