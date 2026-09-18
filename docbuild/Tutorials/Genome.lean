@@ -382,6 +382,50 @@ An equivalence `P ↔ Q` has a forward direction `.mp`, which turns evidence of
 the output is the translation-preservation claim expressed by the model. This
 meaning of “synonymous” makes no claim about other possible biological effects.
 
+# Why a projected reference allele still matches
+
+The genomic reference check compares an edit's claimed allele with the bases at
+its genomic span. After projection, the coordinates refer to cDNA, and a minus
+strand also reverses and complements that allele. We need a general connection
+between this projected edit and the sequence produced by splicing.
+
+`Edit.projectTranscript_referenceMatches` supplies that connection. The next
+checked theorem takes an arbitrary edit, transcript, reference sequence, and
+projected edit. `hr` supplies a genomic reference match, while `hp` supplies the
+successful projection. Applying the library theorem turns these two facts into
+the reference match in the spliced transcript:
+
+```lean
+theorem projected_reference_is_coherent
+    {G Tx : Space}
+    (e : Edit G) (tx : Transcript G Tx)
+    (ref : Sequence G) (p : Edit Tx)
+    (hr : e.ReferenceMatches ref)
+    (hp : e.projectTranscript tx = some p) :
+    p.ReferenceMatches (tx.splice ref) :=
+  e.projectTranscript_referenceMatches tx ref p hr hp
+```
+
+The binders `{G Tx : Space}` let Lean infer the genomic and cDNA coordinate
+spaces from the edit and transcript. This theorem does not enumerate a few
+selected variants. Its variables make the
+claim apply to every successful projection in the model, on either strand. The
+proof uses the transcript's exact cDNA tiling to recover each exon's bases, then
+shows that contained slicing agrees with coordinate projection. On the minus
+strand, reversing a slice also reverses its offset within the exon.
+
+The named `projected_snv_reference_matches` theorem in
+`Genome/Examples/MinusTranscript.lean` uses the exon-level version of this result:
+a genomic `A` at `[8, 9)` becomes a cDNA `T` at `[2, 3)`. The fixture checks the
+input reference and the independently specified projected edit, then obtains
+the output reference match by applying the general theorem. This separates the
+concrete input checks from the proof connecting them.
+
+`codingChange` keeps its second runtime reference check. The theorem proves that
+this check must pass once the first genomic reference check and projection have
+succeeded on the same inputs. Proving that applying arbitrary edits commutes
+with splicing would be a stronger statement and is not established here.
+
 # Rejections are part of the model
 
 The fixture's `wrongReference` is made from the same substitution with its

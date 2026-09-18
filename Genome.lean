@@ -11,6 +11,7 @@ import Genome.Seq.GeneticCode
 import Genome.Transcript.Splice
 import Genome.Transcript.CDS
 import Genome.Variant.Edit
+import Genome.Variant.Projection
 import Genome.Variant.Effect
 import Genome.Assembly.Block
 import Genome.Assembly.Chain

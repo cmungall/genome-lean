@@ -372,10 +372,47 @@ theorem tiles_length (es : List (ExonProjection G Tx)) (reference : Sequence G)
     unfold Span.len at *
     omega
 
+/-- Each tiled exon occupies exactly its declared relative interval within the
+concatenated exon bases. Only the cDNA tiling is needed for this fact. -/
+theorem spliceBases_slice_of_member (es : List (ExonProjection G Tx))
+    (reference : Sequence G) (tiling : cdnaTiles es lo hi)
+    (exon : ExonProjection G Tx) (member : exon ∈ es) :
+    ((spliceBases es reference).drop (exon.cdna.span.lo - lo)).take exon.cdna.span.len =
+      exon.bases reference := by
+  induction es generalizing lo with
+  | nil => simp at member
+  | cons head tail ih =>
+      obtain ⟨head_start, tail_tiles⟩ := tiling
+      rcases List.mem_cons.1 member with rfl | member
+      · simp only [spliceBases, List.flatMap_cons, head_start, Nat.sub_self, List.drop_zero]
+        rw [← exon.bases_length reference, List.take_left]
+      · have after_head := tiles_start_le tail tail_tiles member
+        have ordered := head.cdna.span.ordered
+        have drop_head : (head.bases reference).length ≤ exon.cdna.span.lo - lo := by
+          rw [head.bases_length]
+          dsimp [Span.len]
+          omega
+        have offset : exon.cdna.span.lo - lo - (head.bases reference).length =
+            exon.cdna.span.lo - head.cdna.span.hi := by
+          rw [head.bases_length]
+          dsimp [Span.len]
+          omega
+        simp only [spliceBases, List.flatMap_cons, List.drop_append,
+          List.drop_eq_nil_of_le drop_head, List.nil_append, offset]
+        exact ih tail_tiles member
+
 /-- Splicing produces a sequence whose length is the full cDNA coordinate space. -/
 def splice (t : Transcript G Tx) (reference : Sequence G) : Sequence Tx where
   bases := spliceBases t.exons reference
   length_eq := by simpa using tiles_length t.exons reference t.cdna_tiling
+
+/-- Slicing a mature transcript at an exon's cDNA span recovers that exon's
+oriented genomic bases. -/
+theorem splice_slice_exon (t : Transcript G Tx) (reference : Sequence G)
+    (exon : ExonProjection G Tx) (member : exon ∈ t.exons) :
+    (t.splice reference).slice exon.cdna.span = exon.bases reference := by
+  simpa [Sequence.slice, splice] using
+    spliceBases_slice_of_member t.exons reference t.cdna_tiling exon member
 
 @[simp] theorem splice_length (t : Transcript G Tx) (reference : Sequence G) :
     (t.splice reference).bases.length = Tx.length := (t.splice reference).length_eq

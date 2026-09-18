@@ -104,3 +104,27 @@ the transcript type. Checked witnesses live in
 Executable witnesses for all thirteen Allen outcomes and the boundary cases
 above are checked in
 [`Genome/Examples/AllenRelations.lean`](../Genome/Examples/AllenRelations.lean).
+
+## Reference coherence of projected edits
+
+`Edit.projectExon_referenceMatches` proves that a genomic reference allele still
+matches after projection into any exon belonging to the transcript. Its inputs
+are a genomic reference match, exon membership, and a successful exon projection.
+`Edit.projectTranscript_referenceMatches` gives the corresponding guarantee for
+the transcript's unique successful projection, without requiring the caller to
+identify the exon.
+
+Both statements compare against `tx.splice reference` using the same reference
+and transcript. Exact cDNA tiling recovers each member exon's oriented bases at
+its cDNA span. Contained genomic slices then agree with their projected slices;
+on the minus strand this reverses slice offsets and complements the alleles.
+The proof also covers empty reference alleles when projection succeeds. It does
+not change the policy that insertions exactly at exon boundaries are rejected.
+
+`codingChange` retains its second runtime reference check. The transcript theorem
+proves that this check must pass after the first genomic reference check and a
+successful projection. This is a reference-coherence guarantee; a general
+theorem that applying edits commutes with splicing remains separate future work.
+[`MinusTranscript.lean`](../Genome/Examples/MinusTranscript.lean) derives a
+minus-strand reference match from both general theorems, with an independently
+specified projected edit.
