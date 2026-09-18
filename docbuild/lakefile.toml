@@ -1,0 +1,32 @@
+name = "genomelean_docs"
+version = "0.1.0"
+reservoir = false
+packagesDir = "../.lake/packages"
+buildDir = "../.lake/docbuild"
+defaultTargets = ["Tutorials"]
+
+[leanOptions]
+warningAsError = true
+
+[[require]]
+name = "genomelean"
+path = "../"
+
+[[require]]
+name = "doc-gen4"
+git = "https://github.com/leanprover/doc-gen4"
+rev = "v4.24.0"
+
+[[require]]
+name = "verso"
+git = "https://github.com/leanprover/verso"
+rev = "v4.24.0"
+
+[[lean_lib]]
+name = "Tutorials"
+globs = ["Tutorials", "Tutorials.+"]
+
+[[lean_exe]]
+name = "tutorials"
+root = "ManualMain"
+supportInterpreter = true

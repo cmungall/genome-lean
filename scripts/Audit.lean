@@ -8,11 +8,13 @@ open Lean
 -- includes private declarations and definitions outside a domain's namespace.
 run_cmd do
   let env ← getEnv
-  let manifest ← IO.FS.readFile ".lake/first-party-modules.txt"
+  let manifestPath := (← IO.getEnv "GENOMELEAN_AUDIT_MANIFEST").getD
+    ".lake/first-party-modules.txt"
+  let manifest ← IO.FS.readFile manifestPath
   let modules := (manifest.splitOn "\n").filterMap fun line =>
     if line.isEmpty then none else some line.toName
   if modules.isEmpty then
-    throwError "No source modules were listed; run `just test` to generate the audit inventory."
+    throwError "No source modules were listed; run the library or documentation check to generate the audit inventory."
   for moduleName in modules do
     unless moduleName ∈ env.header.moduleNames do
       throwError "First-party module is missing from the audit environment: {moduleName}"

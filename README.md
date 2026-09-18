@@ -28,9 +28,9 @@ is substantial; subsequent builds reuse it.
 `just test` runs `scripts/check.sh`, which:
 
 1. Rejects `sorry`, `admit`, additional `axiom` declarations, and `native_decide`.
-2. Discovers first-party Lean modules across all domains and requires their
+2. Discovers first-party library modules across all domains and requires their
    inclusion in `Tests.All`, so new directories cannot silently escape the audit.
-3. Builds all modules, proofs, and checked examples; compiler warnings are errors.
+3. Builds all library modules, proofs, and checked examples; compiler warnings are errors.
 4. Audits the transitive axioms of project declarations, including private ones.
    Only Lean's standard `propext`, `Classical.choice`, and `Quot.sound` are allowed.
 
@@ -38,6 +38,10 @@ GitHub Actions runs `just test` on pushes and pull requests. Use `just build` fo
 a build without the additional audit, or `just` to list commands. The recipes
 also find tools in elan's installation directory. The script remains directly
 usable as `bash scripts/check.sh` when `lake` is on `PATH`.
+
+The source scan also covers tutorials. Their separate documentation CI job runs
+`just docs`, which compiles and audits the documentation modules before generating
+the site.
 
 A separate [Claude Code Review workflow](.github/workflows/claude-code-review.yml)
 reviews pull requests using Claude Fable 5.1. It requires the Claude GitHub App
@@ -56,6 +60,18 @@ Import the public domain libraries with `import Genome` or `import Biochemistry`
 or import individual modules. `import GenomeLean` remains a compatibility import
 for the genomic library. These public imports exclude examples; `Tests.All`
 collects every library module and checked example for CI.
+
+## Tutorials and API reference
+
+Run `just docs-serve` and open <http://localhost:8000> for the checked Verso
+tutorials and generated doc-gen4 API reference. The tutorials introduce Lean,
+trace a genomic variant through splicing, and work through ATP hydrolysis and
+conservation failures. They reuse the library's examples, with checked code,
+expected outputs, hover information, and proof states.
+
+Use `just docs-test` while editing tutorials or `just docs` to build the site
+without serving it. [Documentation instructions](docs/documentation.md) explain
+the separate pinned build package, CI artifacts, and how to add a chapter.
 
 ## Organization
 
