@@ -5,6 +5,44 @@ namespace Genome.Examples.StopEffects
 
 open Base VariantFixtures
 
+/-- A gain and a loss are directional, even for one aligned codon. -/
+theorem gained_stop_only :
+    gainsStop [some .Trp] [none] = true ∧ losesStop [some .Trp] [none] = false := by decide
+
+theorem lost_stop_only :
+    gainsStop [none] [some .Trp] = false ∧ losesStop [none] [some .Trp] = true := by decide
+
+/-- Different aligned positions can gain and lose a stop in the same change. -/
+theorem gained_and_lost_stops :
+    gainsStop [some .Trp, none] [none, some .Trp] = true ∧
+      losesStop [some .Trp, none] [none, some .Trp] = true := by decide
+
+theorem unchanged_peptide_has_no_stop_change :
+    gainsStop [some .Trp, none] [some .Trp, none] = false ∧
+      losesStop [some .Trp, none] [some .Trp, none] = false := by decide
+
+theorem sense_substitution_has_no_stop_change :
+    gainsStop [some .Phe, none] [some .Leu, none] = false ∧
+      losesStop [some .Phe, none] [some .Leu, none] = false := by decide
+
+theorem changed_stop_dna_is_retained :
+    changesRetainedStop GeneticCode.standard [T, A, A] [T, A, G] = true := by decide
+
+theorem unchanged_stop_dna_is_not_a_change :
+    changesRetainedStop GeneticCode.standard [T, A, A] [T, A, A] = false := by decide
+
+/-- Changing a Ser codon does not change the unchanged stop in the next codon. -/
+theorem ordinary_synonymous_dna_does_not_change_retained_stop :
+    changesRetainedStop GeneticCode.standard [T, C, T, T, A, A] [A, G, T, T, A, A] =
+      false := by decide
+
+/-- Every refinement has an explicitly specified coarse outcome. -/
+theorem coarse_outcomes :
+    ([.synonymous, .stopRetained, .missense, .stopGained, .stopLost, .stopChanged,
+      .frameshift, .inframeIndel] : List FineCodingEffect).map FineCodingEffect.coarse =
+      [.synonymous, .synonymous, .aminoAcidChange, .aminoAcidChange, .aminoAcidChange,
+        .aminoAcidChange, .frameshift, .inframeIndel] := by decide
+
 def codonReference (strand : Strand) (a b c : Base) : Sequence (genome 3) :=
   reference 3 strand [a, b, c] rfl
 
