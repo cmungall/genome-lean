@@ -25,6 +25,12 @@ import Genome.Examples.ToyTranscript
 import Genome.Examples.MinusTranscript
 import Genome.Examples.TranscriptInvariants
 import Genome.Examples.StrandedRelations
+import Genome.Examples.CoordinateContracts
+import Genome.Examples.CodonCoordinates
+import Genome.Examples.SequenceTables
+import Genome.Examples.MinusAssembly
+import Genome.Examples.FeatureSupport
+import Genome.Examples.ProjectionPrimitives
 import Biochemistry
 import Biochemistry.Composition
 import Biochemistry.Reaction.Basic
