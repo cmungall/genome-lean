@@ -1,4 +1,5 @@
 import Biochemistry.Reaction.Balance
+import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Small conservation examples

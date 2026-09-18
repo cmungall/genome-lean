@@ -1,4 +1,4 @@
-import Mathlib.Tactic
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Chemical composition

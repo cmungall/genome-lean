@@ -1,4 +1,6 @@
 import Genome.Coord.Space
+import Mathlib.Data.Nat.Basic
+import Mathlib.Order.Basic
 
 namespace Genome
 

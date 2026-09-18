@@ -14,7 +14,7 @@ namespace CDS
 def bases (cds : CDS Tx) (seq : Sequence Tx) : List Base := seq.slice cds.span.span
 
 @[simp] theorem bases_length (cds : CDS Tx) (seq : Sequence Tx) :
-    (cds.bases seq).length = cds.span.span.len := seq.slice_length cds.span.span
+    (cds.bases seq).length = cds.span.span.len := seq.slice_len cds.span.span
 
 def codonCount (cds : CDS Tx) : Nat := cds.span.span.len / 3
 

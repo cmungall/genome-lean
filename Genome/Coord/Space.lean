@@ -1,5 +1,3 @@
-import Mathlib.Tactic
-
 namespace Genome
 
 /-- A named finite linear coordinate space. Coordinates are zero based. -/

@@ -1,4 +1,5 @@
 import Genome.Coord.Span
+import Mathlib.Tactic.SplitIfs
 
 namespace Genome
 

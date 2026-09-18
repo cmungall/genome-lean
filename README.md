@@ -6,7 +6,7 @@ interval relations, splicing, coding sequences, reference-checked edits, and
 partial assembly mappings. Biochemistry starts with exact reaction stoichiometry
 and conservation of atoms and charge.
 
-The genomic implementation follows [the implementation plan](docs/genomelean_implementation_plan.docx).
+The genomic implementation follows [the implementation plan](docs/implementation-plan.md).
 All eleven genomic phases have compiling modules and checked examples. These
 are small formal models, not an annotation pipeline or a complete model of
 molecular biology.
@@ -25,6 +25,10 @@ just test   # The same verification target used by GitHub Actions.
 dependencies are pinned by `lake-manifest.json`. The initial Mathlib cache download
 is substantial; subsequent builds reuse it.
 
+Core modules import the specific arithmetic, list, algebra, or tactic modules they
+use. Add any new tactic import at its use site instead of importing all of
+`Mathlib.Tactic` through a foundational biological type.
+
 `just test` runs `scripts/check.sh`, which:
 
 1. Runs source-policy regressions and scans Lean code, excluding comments,
@@ -39,7 +43,11 @@ is substantial; subsequent builds reuse it.
    private ones and the named theorems used for every regression example.
    Only Lean's standard `propext`, `Classical.choice`, and `Quot.sound` are allowed.
 
-GitHub Actions runs `just test` on pushes and pull requests. Use `just build` for
+GitHub Actions runs `just test` on pushes to `main` and on pull requests, so a
+PR branch push has one verification run. New pushes cancel older runs for the
+same PR. CI caches the pinned toolchain, dependencies, and compiled modules;
+Lake still checks source changes and the proof audit runs every time.
+Use `just build` for
 a build without the additional audit, or `just` to list commands. The recipes
 also find tools in elan's installation directory. The script remains directly
 usable as `bash scripts/check.sh` when `lake` is on `PATH`.
