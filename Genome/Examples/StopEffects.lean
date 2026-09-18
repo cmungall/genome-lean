@@ -3,6 +3,13 @@ import Genome.SO.Realizes
 
 namespace Genome.Examples.StopEffects
 
+/-- Broad amino-acid changes use the protein-altering parent in the SO mapping. -/
+theorem coarse_ontology_terms :
+    ([CodingEffect.synonymous, .aminoAcidChange, .frameshift, .inframeIndel].map
+      CodingEffect.soTerm) =
+        [.synonymousVariant, .proteinAlteringVariant, .frameshiftVariant, .inframeIndel] := by
+  decide
+
 open Base VariantFixtures
 
 /-- A gain and a loss are directional, even for one aligned codon. -/
