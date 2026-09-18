@@ -104,10 +104,14 @@ each side over a finite species type. A balance checker decides whether every
 element and total charge are conserved, with a proof connecting its Boolean
 result to the declarative balance predicate.
 
-The library also provides signed net coefficients, reaction reversal, and
-scaling. Local checked examples cover [water formation and charge balance](Biochemistry/Examples/Reactions.lean)
-and [ATP hydrolysis](Biochemistry/Examples/ATPHydrolysis.lean), together with
-malformed reactions. Conservation describes the
+The library also provides signed net coefficients, reaction reversal, scaling,
+and addition of balanced reaction steps. Partial composition metadata has an
+explicit three-valued checker: a participant with unknown composition yields
+`unknown`, including an intermediate that cancels in the net equation.
+Local checked examples cover [water formation and charge balance](Biochemistry/Examples/Reactions.lean),
+[ATP hydrolysis](Biochemistry/Examples/ATPHydrolysis.lean), and
+[combined reactions with incomplete metadata](Biochemistry/Examples/Combination.lean),
+together with malformed reactions. Conservation describes the
 declared equation; it does not establish kinetics or thermodynamic feasibility.
 See [the biochemistry model](docs/biochemistry.md) for assumptions, examples,
 and the path toward metabolic networks.
