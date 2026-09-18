@@ -12,8 +12,6 @@ if [[ "$#" -gt 1 ]]; then
   exit 2
 fi
 
-python3 -m unittest discover -s scripts -p 'test_source_policy.py'
-
 # Discover sources rather than assuming a fixed set of biological domains. The
 # documentation package has its own compile/audit pass, but both modes scan all
 # source text. Dependency/build directories and the audit driver are tooling.
@@ -46,6 +44,10 @@ while IFS= read -r source; do
   library_modules+=("$module")
 done <<< "$sources"
 python3 scripts/source_policy.py "${source_paths[@]}"
+
+# Reject invalid fixtures before self-tests: the end-to-end regression invokes
+# this gate in a minimal temporary repository, which has no test suite of its own.
+python3 -m unittest discover -s scripts -p 'test_source_policy.py'
 
 mkdir -p .lake
 targets=()
