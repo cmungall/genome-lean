@@ -81,6 +81,34 @@ theorem chargeTotal_scale (composition : Species → Composition Element)
     chargeTotal composition (fun s => n * side s) = (n : Int) * chargeTotal composition side := by
   simp only [chargeTotal, Nat.cast_mul, mul_assoc, Finset.mul_sum]
 
+theorem atomTotal_add (composition : Species → Composition Element)
+    (left right : Species → Nat) (e : Element) :
+    atomTotal composition (fun s => left s + right s) e =
+      atomTotal composition left e + atomTotal composition right e := by
+  simp [atomTotal, Nat.add_mul, Finset.sum_add_distrib]
+
+theorem chargeTotal_add (composition : Species → Composition Element)
+    (left right : Species → Nat) :
+    chargeTotal composition (fun s => left s + right s) =
+      chargeTotal composition left + chargeTotal composition right := by
+  simp [chargeTotal, add_mul, Finset.sum_add_distrib]
+
+/-- The combination of two balanced equations is balanced under the same
+composition assignment, without requiring cancellation of intermediates. -/
+theorem Balanced.add {r q : Reaction Species} {composition : Species → Composition Element}
+    (hr : r.Balanced composition) (hq : q.Balanced composition) :
+    (r.add q).Balanced composition := by
+  rcases hr with ⟨hra, hrc⟩
+  rcases hq with ⟨hqa, hqc⟩
+  constructor
+  · intro e
+    change atomTotal composition (fun s => r.reactants s + q.reactants s) e =
+      atomTotal composition (fun s => r.products s + q.products s) e
+    rw [atomTotal_add, atomTotal_add, hra e, hqa e]
+  · change chargeTotal composition (fun s => r.reactants s + q.reactants s) =
+      chargeTotal composition (fun s => r.products s + q.products s)
+    rw [chargeTotal_add, chargeTotal_add, hrc, hqc]
+
 /-- Multiplying coefficients preserves conservation, including the zero multiplier. -/
 theorem Balanced.scale {r : Reaction Species} {composition : Species → Composition Element}
     (h : r.Balanced composition) (n : Nat) : (r.scale n).Balanced composition := by

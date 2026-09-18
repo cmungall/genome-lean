@@ -35,6 +35,32 @@ claim about the supplied compositions and coefficients; it does not certify
 that imported chemical metadata is correct or complete. Unknown composition
 must not be encoded as zero composition and treated as a successful validation.
 
+## Incomplete composition metadata
+
+`PartialComposition Species Element` is a species-to-`Option` map. `some c`
+supplies an exact composition and charge; `none` explicitly records missing
+information. The ordinary `checkBalance` remains available for total assignments.
+`checkPartialBalance` returns a `BalanceResult`:
+
+- `unknown` when any species with a nonzero coefficient on either side lacks
+  metadata. This includes intermediates and unchanged participants whose net
+  coefficient is zero. Missing metadata takes precedence over a possible
+  imbalance in the known part of the equation.
+- `balanced` or `unbalanced` when every participant has metadata, according to
+  the same atom and charge conditions as `checkBalance`.
+
+Unknown metadata for a species absent from both sides is irrelevant. In
+particular, the empty equation is balanced even if every species is unknown.
+The coverage requirement intentionally checks actual participants rather than
+only nonzero net coefficients: `unknown` is a conservative metadata-policy
+verdict, not a claim that cancellation could never establish conservation.
+
+Theorems establish agreement with `checkBalance` when every entry is `some`,
+and that `unknown` occurs exactly when participant coverage fails. Every
+`balanced` or `unbalanced` result is sound for every total composition assignment
+that extends the supplied metadata. Arbitrary formulas for absent species cannot
+change that verdict. The checker does not infer unknown formulas or charges.
+
 Separating composition and charge follows the concepts used for reaction
 validation in [SBML FBC version 2, section 3.4](https://sbml.org/specifications/sbml-level-3/version-1/fbc/sbml-fbc-version-2-release-1.pdf).
 This model is not an SBML implementation or a claim of format conformance.
@@ -42,8 +68,15 @@ This model is not an SBML implementation or a claim of format conformance.
 ## Operations and examples
 
 Reaction reversal swaps the two sides. Scaling multiplies both sides by a
-natural-number coefficient. Balance is preserved by these operations; reversal
-does not assert that the reverse reaction is physically feasible.
+natural-number coefficient. `Reaction.add` sums each side pointwise to combine
+equations over the same species type. Addition is associative and commutative;
+`net_add` establishes that the signed net coefficients add. `Balanced.add`
+proves that adding two balanced equations preserves balance under a shared
+composition assignment. Intermediates remain recorded on both sides; addition
+does not cancel or normalize the displayed equation.
+
+Balance is also preserved by reversal and scaling. These algebraic operations
+do not assert physical feasibility, a catalytic mechanism, or pathway order.
 
 The zero equation is permitted and conserves everything. Scaling by zero can
 therefore erase an imbalance, so any converse from scaled balance to original
@@ -60,6 +93,13 @@ catalytic mechanism.
   Omitting water or the proton must fail conservation checks.
 - A charge-only failure, showing that conserving elemental composition does
   not suffice to establish reaction balance.
+- Combined dissociation and ionization, reusing the existing formulas:
+  `H2 -> 2 H` plus twice `H -> H(+) + e(-)` has net coefficients for
+  `H2 -> 2 H(+) + 2 e(-)`. The checked combined sides retain neutral H as
+  both a product and a reactant.
+- Missing participant metadata returns `unknown`, including for a retained
+  intermediate with zero net coefficient. Unknown absent species preserve
+  both positive and negative balance results.
 
 These examples are imported by `Tests.All` and checked by `just test`. Public
 `import Biochemistry` provides the library without importing example data.
@@ -89,8 +129,8 @@ check feasible flux vectors or certificates produced by an external solver.
 
 Those layers are not part of this MVP. It has no kinetic laws, thermodynamic
 constraints, flux optimization, SBML adapters, or genome-scale performance claim.
-It also has no explicit compartment model, incomplete-composition metadata, or
-policy distinguishing closed internal reactions from exchange, sink, demand,
+It also has no explicit compartment model or policy distinguishing closed
+internal reactions from exchange, sink, demand,
 and biomass reactions. Such boundary and aggregate reactions need explicit
 semantics rather than a blanket requirement that every network column describe
 a closed, atom-balanced chemical equation.

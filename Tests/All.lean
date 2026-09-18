@@ -42,8 +42,10 @@ import Biochemistry
 import Biochemistry.Composition
 import Biochemistry.Reaction.Basic
 import Biochemistry.Reaction.Balance
+import Biochemistry.Reaction.Partial
 import Biochemistry.Examples.Reactions
 import Biochemistry.Examples.ATPHydrolysis
+import Biochemistry.Examples.Combination
 
 /-!
 Exhaustive first-party imports for CI, including examples alongside their domains.
