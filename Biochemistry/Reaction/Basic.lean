@@ -36,6 +36,22 @@ def reverse (r : Reaction Species) : Reaction Species :=
 def scale (r : Reaction Species) (n : Nat) : Reaction Species :=
   ⟨fun s => n * r.reactants s, fun s => n * r.products s⟩
 
+/-- Combine two equations by adding coefficients on each side. A participant
+appearing on both sides is retained; cancellation is visible through `net`. -/
+def add (r q : Reaction Species) : Reaction Species :=
+  ⟨fun s => r.reactants s + q.reactants s, fun s => r.products s + q.products s⟩
+
+/-- Combining equations adds their signed stoichiometric coefficients. -/
+@[simp] theorem net_add (r q : Reaction Species) (s : Species) :
+    (r.add q).net s = r.net s + q.net s := by
+  simp only [net, add, Nat.cast_add, add_sub_add_comm]
+
+theorem add_comm (r q : Reaction Species) : r.add q = q.add r := by
+  ext s <;> simp [add, Nat.add_comm]
+
+theorem add_assoc (r q t : Reaction Species) : (r.add q).add t = r.add (q.add t) := by
+  ext s <;> simp [add, Nat.add_assoc]
+
 @[simp] theorem reverse_reverse (r : Reaction Species) : r.reverse.reverse = r := rfl
 
 @[simp] theorem net_reverse (r : Reaction Species) (s : Species) :
