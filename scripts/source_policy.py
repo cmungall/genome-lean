@@ -36,7 +36,7 @@ def lean_tokens(text: str, offset: int = 0):
                     i += 2
                 else:
                     i += 1
-        elif match := re.match(r'r(#+)"', text[i:]):
+        elif match := re.match(r'r(#*)"', text[i:]):
             end = text.find('"' + match[1], i + len(match[0]))
             i = len(text) if end < 0 else end + 1 + len(match[1])
         elif text[i] == '"':
@@ -87,6 +87,34 @@ def code_tokens(text: str):
         previous = token.value
 
 
+def inline_lean_tokens(text: str, offset: int):
+    """Scan checked roles, respecting multiline code and literal prose spans."""
+    i = 0
+    while i < len(text):
+        if text[i] == "\\":
+            i += 2  # An escaped role opener is ordinary prose.
+            continue
+        role = re.match(r"\{\s*lean(?:\s[^}]*)?\}", text[i:])
+        code_start = i
+        if role:
+            code_start += len(role[0])
+            if text[code_start:code_start + 1] == "[":
+                code_start += 1
+        opener = re.match(r"`+", text[code_start:])
+        if opener:
+            content_start = code_start + len(opener[0])
+            closer = re.search(r"(?<!`)" + re.escape(opener[0]) + r"(?!`)", text[content_start:])
+            if closer:
+                content_end = content_start + closer.start()
+                if role:
+                    yield from lean_tokens(text[content_start:content_end], offset + content_start)
+                # Skip ordinary code spans too: a literal {lean} inside one is
+                # documentation of syntax, not a nested checked role.
+                i = content_start + closer.end()
+                continue
+        i += 1
+
+
 def document_tokens(text: str, offset: int):
     body = text[offset:]
     lines = body.splitlines(keepends=True)
@@ -94,14 +122,18 @@ def document_tokens(text: str, offset: int):
     fence = None
     code_start = None
     code = []
+    prose_start = offset
+    prose = []
     metadata = False
     for line in lines:
         stripped = line.strip()
         match = re.match(r"(`{3,})(.*)$", stripped)
         if match and fence is None:
+            yield from inline_lean_tokens("".join(prose), prose_start)
+            prose = []
             fence = len(match[1])
             info = match[2].strip()
-            code_start = position + len(line) if re.match(r"lean(?:\s|$)", info) else None
+            code_start = position + len(line) if re.match(r"lean(?:Term)?(?:\s|$)", info) else None
             code = []
             if code_start is not None:
                 # These flags discard declarations or accept failed elaboration.
@@ -116,14 +148,17 @@ def document_tokens(text: str, offset: int):
             if code_start is not None:
                 code.append(line)
         elif stripped == "%%%":
+            yield from inline_lean_tokens("".join(prose), prose_start)
+            prose = []
             metadata = not metadata
         elif metadata:
             yield from lean_tokens(line, position)
         else:
-            # Inline Lean terms are checked too; ordinary backtick prose is not.
-            for inline in re.finditer(r"\{lean(?:\s[^}]*)?\}`([^`]*)`", line):
-                yield from lean_tokens(inline[1], position + inline.start(1))
+            if not prose:
+                prose_start = position
+            prose.append(line)
         position += len(line)
+    yield from inline_lean_tokens("".join(prose), prose_start)
 
 
 FORBIDDEN = {
