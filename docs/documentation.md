@@ -49,8 +49,10 @@ highlighting, hover information, and proof states.
 Add new chapters to `docbuild/Tutorials.lean`. Use checked `lean` blocks for code
 that demonstrates the library, and give demonstrated propositions unique theorem
 names. Named declarations are retained for the proof-dependency audit; anonymous
-`example` declarations are not. Avoid discarding successful block environments
-with `-keep`. Reuse existing fixtures instead of copying their data.
+`example` declarations are not and the source policy rejects them. Discarded
+block environments (`-keep`) and expected-error blocks (`+error`) are also
+rejected. Prose, comments, docstrings, and expected output remain free to discuss
+these constructs. Reuse existing fixtures instead of copying their data.
 
 Run `just docs-test` while editing and `just docs` before submitting changes.
 The documentation check discovers and builds every first-party Lean module in

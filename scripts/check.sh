@@ -12,12 +12,7 @@ if [[ "$#" -gt 1 ]]; then
   exit 2
 fi
 
-check_source() {
-  if grep -En '(^|[^[:alnum:]_])(sorry|admit|axiom|native_decide)([^[:alnum:]_]|$)' "$1"; then
-    echo "Forbidden proof construct in $1" >&2
-    exit 1
-  fi
-}
+python3 -m unittest discover -s scripts -p 'test_source_policy.py'
 
 # Discover sources rather than assuming a fixed set of biological domains. The
 # documentation package has its own compile/audit pass, but both modes scan all
@@ -31,9 +26,10 @@ fi
 
 library_modules=()
 documentation_modules=()
+source_paths=()
 while IFS= read -r source; do
   source="${source#./}"
-  check_source "$source"
+  source_paths+=("$source")
   if [[ "$source" == docbuild/* ]]; then
     module="${source#docbuild/}"
     module="${module%.lean}"
@@ -49,6 +45,7 @@ while IFS= read -r source; do
   fi
   library_modules+=("$module")
 done <<< "$sources"
+python3 scripts/source_policy.py "${source_paths[@]}"
 
 mkdir -p .lake
 targets=()

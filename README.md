@@ -13,7 +13,7 @@ molecular biology.
 
 ## Build and verify
 
-Install [elan](https://github.com/leanprover/elan) and
+Install Python 3, [elan](https://github.com/leanprover/elan), and
 [just](https://just.systems/man/en/packages.html), then run:
 
 ```sh
@@ -27,11 +27,16 @@ is substantial; subsequent builds reuse it.
 
 `just test` runs `scripts/check.sh`, which:
 
-1. Rejects `sorry`, `admit`, additional `axiom` declarations, and `native_decide`.
+1. Runs source-policy regressions and scans Lean code, excluding comments,
+   docstrings, string literals, and tutorial prose. It rejects unfinished proofs,
+   additional `axiom` declarations, anonymous `example` proofs, both
+   `native_decide` and `decide +native`, direct compiler-trust references, and
+   executable implementation overrides (`implemented_by` and `extern`).
 2. Discovers first-party library modules across all domains and requires their
    inclusion in `Tests.All`, so new directories cannot silently escape the audit.
 3. Builds all library modules, proofs, and checked examples; compiler warnings are errors.
-4. Audits the transitive axioms of project declarations, including private ones.
+4. Audits the transitive axioms of retained project declarations, including
+   private ones and the named theorems used for every regression example.
    Only Lean's standard `propext`, `Classical.choice`, and `Quot.sound` are allowed.
 
 GitHub Actions runs `just test` on pushes and pull requests. Use `just build` for
@@ -41,7 +46,8 @@ usable as `bash scripts/check.sh` when `lake` is on `PATH`.
 
 The source scan also covers tutorials. Their separate documentation CI job runs
 `just docs`, which compiles and audits the documentation modules before generating
-the site.
+the site. Checked Verso blocks must retain their named declarations; `-keep` and
+`+error` are rejected. `#eval` output checks are executable tests, not proofs.
 
 A separate [Claude Code Review workflow](.github/workflows/claude-code-review.yml)
 reviews pull requests using Claude Fable 5.1. It requires the Claude GitHub App
