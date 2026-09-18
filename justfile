@@ -16,3 +16,15 @@ build:
 # Download compiled dependencies for the pinned Mathlib version.
 cache:
     lake exe cache get
+
+# Check and audit the Lean code embedded in the tutorials.
+docs-test:
+    bash scripts/check.sh --docs
+
+# Build the checked Verso tutorials and doc-gen4 API reference.
+docs:
+    bash scripts/build-docs.sh
+
+# Build and serve documentation locally; open http://localhost:8000.
+docs-serve port="8000": docs
+    python3 -m http.server {{port}} --bind 127.0.0.1 --directory .lake/site

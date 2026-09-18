@@ -1,15 +1,16 @@
 # Repository organization
 
-The repository contains one Lake package and multiple independent biological
-domains. The package and repository retain the name GenomeLean; this does not
-require future domains to use the `Genome` namespace.
+The root Lake package contains independent biological domains. A separate
+`docbuild/` package provides tutorials and generated API documentation. The
+package and repository retain the name GenomeLean; this does not require future
+domains to use the `Genome` namespace.
 
 ```text
 Genome.lean                   public genomic imports
 GenomeLean.lean               compatibility import of Genome
 Genome/
   Coord/ Seq/ Transcript/ Variant/ Assembly/ Feature/ SO/
-  Examples/                   checked genomic tutorials and regressions
+  Examples/                   checked genomic examples and regressions
 Biochemistry.lean             public biochemical imports
 Biochemistry/
   Composition.lean
@@ -21,6 +22,11 @@ Tests/
   All.lean                    exhaustive imports for CI and proof auditing
 scripts/                      build and audit tooling
 docs/                         model contracts and design documentation
+docbuild/
+  Tutorials/                  checked Verso tutorial chapters
+  Tutorials.lean              tutorial table of contents
+  ManualMain.lean             tutorial HTML generator
+  lakefile.toml               pinned Verso and doc-gen4 dependencies
 ```
 
 ## Dependency direction
@@ -59,14 +65,23 @@ can live under `Tests/`, grouped by domain when useful. A subsystem-specific tes
 does not need to move out of its subsystem merely because it is called a test.
 The global part is the verification entry point and coverage enforcement.
 
+Guided tutorials live in `docbuild/Tutorials/` and reuse the domain examples.
+Their separate package keeps documentation tools out of ordinary library
+dependencies. `just docs-test` checks every documentation module and audits
+its retained declarations, including named tutorial proofs. `just docs` also
+generates the tutorial site and API reference. Both library and documentation
+checks run in CI; see [documentation instructions](documentation.md).
+
 ## Adding a module or domain
 
 1. Put the Lean source under its domain, or another appropriately named root.
-2. Add its direct import to `Tests/All.lean`. Every first-party module must be
-   represented, including examples and new roots.
+2. Add its direct import to `Tests/All.lean`. Every first-party library module
+   must be represented, including examples and new roots. Documentation modules
+   under `docbuild/` use the separate documentation inventory and audit.
 3. If it is public library functionality, add it to the appropriate public
    domain root. Keep example imports out of public roots.
 4. For a new domain, register its Lake library and default build target.
+   Add its `Domain:docs` target to `scripts/build-docs.sh` for API documentation.
 5. Run `just test`.
 
 The check script discovers first-party Lean sources rather than relying on a

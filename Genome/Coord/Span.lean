@@ -4,15 +4,21 @@ namespace Genome
 
 /-- A bounded half-open interval. Empty spans represent edit boundaries. -/
 @[ext] structure Span (S : Space) where
+  /-- Inclusive lower boundary in zero-based coordinates. -/
   lo : Nat
+  /-- Exclusive upper boundary; equality with `lo` represents an empty span. -/
   hi : Nat
+  /-- The lower boundary does not lie after the upper boundary. -/
   ordered : lo ≤ hi
+  /-- The upper boundary lies within the coordinate space. -/
   bounded : hi ≤ S.length
   deriving DecidableEq, Repr
 
 /-- Allen relations apply only to nonempty spans. -/
 @[ext] structure Region (S : Space) where
+  /-- The bounded half-open span occupied by this region. -/
   span : Span S
+  /-- A region occupies at least one base position. -/
   nonempty : span.lo < span.hi
   deriving DecidableEq, Repr
 

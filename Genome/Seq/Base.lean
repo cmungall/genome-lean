@@ -4,7 +4,14 @@ namespace Genome
 
 /-- The unambiguous DNA alphabet. RNA and ambiguity codes are outside version 0.1. -/
 inductive Base where
-  | A | C | G | T
+  /-- Adenine. -/
+  | A
+  /-- Cytosine. -/
+  | C
+  /-- Guanine. -/
+  | G
+  /-- Thymine. -/
+  | T
   deriving DecidableEq, Repr, Inhabited
 
 namespace Base
@@ -22,7 +29,9 @@ end Base
 
 /-- DNA whose length agrees with its coordinate space. -/
 @[ext] structure Sequence (S : Space) where
+  /-- DNA bases stored in the forward orientation of the coordinate space. -/
   bases : List Base
+  /-- The stored number of bases agrees with the length of the coordinate space. -/
   length_eq : bases.length = S.length
   deriving DecidableEq, Repr
 

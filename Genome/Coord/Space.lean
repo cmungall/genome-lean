@@ -4,7 +4,9 @@ namespace Genome
 
 /-- A named finite linear coordinate space. Coordinates are zero based. -/
 structure Space where
+  /-- Reference identifier. Use distinct names for distinct assemblies or contigs. -/
   name : String
+  /-- Number of base positions; the boundary after the final base is `length`. -/
   length : Nat
   deriving DecidableEq, Repr
 
