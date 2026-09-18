@@ -26,7 +26,9 @@ workflow until it is present on the default branch.
 Reviews run on non-draft, same-repository PRs when opened, updated, reopened, or
 marked ready for review. Fork PRs are skipped because they cannot access the
 OAuth secret. A new push cancels an older review for the same PR, and the action
-reuses a review comment while allowing inline findings.
+reuses a review comment while allowing inline findings. Checkout retains the
+job's read-only Git credential so the action can fetch the PR branch from this
+private repository; checkout removes that credential during job cleanup.
 
 The reviewer inspects source, documentation, and existing CI results. File-edit
 and shell tools are disabled. It does not execute the build or replace Lean's
