@@ -1,4 +1,5 @@
 import Genome.Coord.Span
+import Mathlib.Data.List.TakeDrop
 
 namespace Genome
 
@@ -48,9 +49,6 @@ def slice (seq : Sequence S) (span : Span S) : List Base :=
   have hb := span.bounded
   unfold Span.len
   omega
-
-theorem slice_length (seq : Sequence S) (span : Span S) :
-    (seq.slice span).length = span.len := slice_len seq span
 
 /-- Adjacent half-open slices concatenate without a duplicated or missing base. -/
 theorem slice_abutting (seq : Sequence S) (x y : Span S) (h : x.abuts y) :

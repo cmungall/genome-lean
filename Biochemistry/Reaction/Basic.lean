@@ -1,4 +1,5 @@
 import Biochemistry.Composition
+import Mathlib.Algebra.Ring.Int.Defs
 
 /-!
 # Integer stoichiometry

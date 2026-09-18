@@ -1,20 +1,47 @@
 name: Lean proofs
 on:
   push:
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: extractions/setup-just@v4
         with:
-          just-version: '1.42.4'
+          # Deliberate release pin, shared with the documentation workflow.
+          just-version: '1.58.0'
+      - name: Cache Lean toolchain
+        id: elan-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.elan
+          key: ${{ runner.os }}-elan-${{ hashFiles('lean-toolchain') }}
       - name: Install elan
+        if: steps.elan-cache.outputs.cache-hit != 'true'
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Add Lean tools to PATH
+        run: echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Cache dependencies and compiled library
+        uses: actions/cache@v6
+        with:
+          path: |
+            .lake/packages
+            .lake/build
+          key: ${{ runner.os }}-lean-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-lean-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
       - name: Fetch pinned Mathlib cache
         run: just cache
       - name: Build and audit every proof

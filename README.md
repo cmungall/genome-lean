@@ -6,14 +6,14 @@ interval relations, splicing, coding sequences, reference-checked edits, and
 partial assembly mappings. Biochemistry starts with exact reaction stoichiometry
 and conservation of atoms and charge.
 
-The genomic implementation follows [the implementation plan](docs/genomelean_implementation_plan.docx).
+The genomic implementation follows [the implementation plan](docs/implementation-plan.md).
 All eleven genomic phases have compiling modules and checked examples. These
 are small formal models, not an annotation pipeline or a complete model of
 molecular biology.
 
 ## Build and verify
 
-Install [elan](https://github.com/leanprover/elan) and
+Install Python 3, [elan](https://github.com/leanprover/elan), and
 [just](https://just.systems/man/en/packages.html), then run:
 
 ```sh
@@ -25,23 +25,40 @@ just test   # The same verification target used by GitHub Actions.
 dependencies are pinned by `lake-manifest.json`. The initial Mathlib cache download
 is substantial; subsequent builds reuse it.
 
+Core modules import the specific arithmetic, list, algebra, or tactic modules they
+use. Add any new tactic import at its use site instead of importing all of
+`Mathlib.Tactic` through a foundational biological type.
+
 `just test` runs `scripts/check.sh`, which:
 
-1. Rejects `sorry`, `admit`, additional `axiom` declarations, and `native_decide`.
-2. Discovers first-party library modules across all domains and requires their
+1. Discovers first-party library modules across all domains and requires their
    inclusion in `Tests.All`, so new directories cannot silently escape the audit.
-3. Builds all library modules, proofs, and checked examples; compiler warnings are errors.
-4. Audits the transitive axioms of project declarations, including private ones.
+2. Scans Lean code, excluding comments,
+   docstrings, string literals, and tutorial prose. It rejects unfinished proofs,
+   additional `axiom` declarations, anonymous `example` proofs, both
+   `native_decide` and `decide +native`, direct compiler-trust references, and
+   executable implementation overrides (`implemented_by` and `extern`).
+3. Runs the source-policy regression suite, then builds all library modules,
+   proofs, and checked examples; compiler warnings are errors.
+4. Audits the transitive axioms of retained project declarations, including
+   private ones and the named theorems used for every regression example.
    Only Lean's standard `propext`, `Classical.choice`, and `Quot.sound` are allowed.
 
-GitHub Actions runs `just test` on pushes and pull requests. Use `just build` for
+GitHub Actions runs `just test` on pushes to `main` and on pull requests, so a
+PR branch push has one verification run. New pushes cancel older runs for the
+same PR. CI caches the pinned toolchain, dependencies, and compiled modules.
+Toolchain and lockfile hashes select compatible caches, with a separate build
+snapshot for each commit. Lake still checks source changes and the proof audit
+runs every time.
+Use `just build` for
 a build without the additional audit, or `just` to list commands. The recipes
 also find tools in elan's installation directory. The script remains directly
 usable as `bash scripts/check.sh` when `lake` is on `PATH`.
 
 The source scan also covers tutorials. Their separate documentation CI job runs
 `just docs`, which compiles and audits the documentation modules before generating
-the site.
+the site. Checked Verso blocks must retain their named declarations; `-keep` and
+`+error` are rejected. `#eval` output checks are executable tests, not proofs.
 
 A separate [Claude Code Review workflow](.github/workflows/claude-code-review.yml)
 reviews pull requests using Claude Fable 5.1. It requires the Claude GitHub App

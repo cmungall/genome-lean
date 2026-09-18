@@ -187,7 +187,7 @@ a base list, with a theorem giving its length:
 theorem slice_has_span_length
     (S : Space) (seq : Sequence S) (span : Span S) :
     (seq.slice span).length = span.len :=
-  seq.slice_length span
+  seq.slice_len span
 ```
 
 # Two exons connect genomic and cDNA coordinates

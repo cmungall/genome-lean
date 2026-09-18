@@ -18,15 +18,19 @@ It requires Claude Code 2.1.257 or newer; the inspected action v1 installs
    An existing secret on another repository is not automatically available here.
 
 See the upstream [authentication setup guide](https://github.com/anthropics/claude-code-action/blob/v1/docs/setup.md).
-The workflow must be committed and pushed; the app may skip a newly introduced
-workflow until it is present on the default branch.
+The workflow must match the version on the default branch. The app skips a PR
+that adds or changes the workflow, including dependent PRs carrying the change,
+until it is merged. GitHub can show this skipped review as a successful job;
+check the log for workflow-validation warnings before treating it as a review.
 
 ## Behavior
 
 Reviews run on non-draft, same-repository PRs when opened, updated, reopened, or
 marked ready for review. Fork PRs are skipped because they cannot access the
 OAuth secret. A new push cancels an older review for the same PR, and the action
-reuses a review comment while allowing inline findings.
+reuses a review comment while allowing inline findings. Checkout retains the
+job's read-only Git credential so the action can fetch the PR branch from this
+private repository; checkout removes that credential during job cleanup.
 
 The reviewer inspects source, documentation, and existing CI results. File-edit
 and shell tools are disabled. It does not execute the build or replace Lean's
