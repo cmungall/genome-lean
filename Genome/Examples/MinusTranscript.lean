@@ -26,7 +26,7 @@ def lowExon : ExonProjection genome cdna where
 def transcript : Transcript genome cdna where
   exons := [highExon, lowExon]
   strand := .minus
-  genomic_disjoint := by decide
+  nonempty := by decide
   consistent_strand := by simp [highExon, lowExon]
   genomic_order := by decide
   cdna_tiling := by decide
@@ -64,6 +64,33 @@ def genomicSNV : Edit genome where
 theorem projected_snv :
     (genomicSNV.projectTranscript transcript).map
       (fun e => (e.span.lo, e.span.hi, e.ref, e.alt)) = some (2, 3, [T], [C]) := by decide
+
+/-- Independently specified cDNA edit: coordinates and alleles are both reversed. -/
+def projectedSNV : Edit cdna where
+  span := ⟨2, 3, by decide, by decide⟩
+  ref := [T]
+  alt := [C]
+  ref_len := rfl
+
+theorem genomic_snv_reference_matches : genomicSNV.ReferenceMatches reference := by decide
+
+theorem snv_projects_to_high_exon : genomicSNV.projectExon highExon = some projectedSNV := by
+  decide
+
+theorem snv_projects_to_transcript :
+    genomicSNV.projectTranscript transcript = some projectedSNV := by decide
+
+/-- The general exon theorem supplies the spliced reference check on the minus strand. -/
+theorem projected_snv_reference_matches :
+    projectedSNV.ReferenceMatches (transcript.splice reference) := by
+  exact genomicSNV.projectExon_referenceMatches transcript reference highExon projectedSNV
+    (by decide) genomic_snv_reference_matches snv_projects_to_high_exon
+
+/-- The transcript-level API derives the same match from its unique successful projection. -/
+theorem transcript_projected_snv_reference_matches :
+    projectedSNV.ReferenceMatches (transcript.splice reference) := by
+  exact genomicSNV.projectTranscript_referenceMatches transcript reference projectedSNV
+    genomic_snv_reference_matches snv_projects_to_transcript
 
 theorem synonymous_snv :
     classifyCodingEffect transcript fullCDS reference genomicSNV = some .synonymous := by decide

@@ -140,6 +140,8 @@ from predicates and the classifier correctness theorem.
 
 [`MinusTranscript.lean`](Genome/Examples/MinusTranscript.lean) checks reverse
 orientation, allele reverse complements, a nonzero CDS offset, and indel effects.
+Its projected reference match follows from the general projection-coherence
+theorem, which covers both strands.
 The examples also reject wrong reference alleles, intronic and crossing edits,
 exon-boundary insertions, unsupported replacements, assembly gaps, and ambiguous
 assembly mappings.
@@ -156,7 +158,7 @@ assembly mappings.
 | 5 | `Genome/Seq/` | Complement/reverse-complement involution, slice lengths and concatenation, three-base codons, all 64 standard code entries |
 | 6 | `Genome/Transcript/Splice` | Exon disjointness and orientation, exact cDNA tiling, point roundtrips, spliced length, derived introns |
 | 7 | `Genome/Transcript/CDS` | Bounded codon indices, lossless codon partition, total codon lookup and translation |
-| 8 | `Genome/Variant/` | Reference-checked application, edit lengths, exon projection, translation-based synonymous classification |
+| 8 | `Genome/Variant/` | Reference-checked application, edit lengths, projection/reference coherence on both strands, translation-based synonymous classification |
 | 9 | `Genome/Assembly/` | Strand-aware single-block mapping, inverse/length proofs, unique-hit chain mapping |
 | 10 | `Genome/Feature/`, `Genome/SO/` | Predicate interpretation, checked region subclasses and exon containment, synonymous variant classification |
 
@@ -169,10 +171,15 @@ assembly mappings.
   cannot. Base positions exclude the endpoint after the last base. All stored
   genomic coordinates use the forward assembly orientation. See
   [the coordinate contract](docs/coordinates.md) for the exact GIA conventions.
+- Use `GIA.upstreamOf strand` and `GIA.downstreamOf strand` for biological
+  upstream/downstream. The shorter `upstream` and `downstream` predicates use
+  forward coordinates independently of strand; all four include adjacency.
 - A `Space` is identified structurally by its name and length. Callers must use
   distinct names for distinct assemblies/contigs that have the same length.
-- Transcripts contain exons in transcription order, on one strand. Their genomic
-  regions are disjoint and their cDNA regions tile the full mature transcript.
+- Transcripts contain at least one exon in transcription order, on one strand,
+  and have positive cDNA length. Genomic order implies exon disjointness; their
+  cDNA regions tile the full mature transcript. Genomically abutting exons are
+  permitted and contribute no intron between them.
   Genomic point projection is partial; valid cDNA points have genomic sources.
 - DNA contains only A, C, G, and T. The full standard nuclear genetic code is
   checked against [NCBI table 1](https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi?chapter=tgencodes#SG1).
@@ -183,7 +190,9 @@ assembly mappings.
   exon junctions after splicing.
 - Abstract edit application returns a base list because insertions/deletions
   change its length. Application requires an exact reference match. Effect
-  classification additionally checks the spliced reference and accepts only
+  classification additionally checks the spliced reference; the general projection
+  theorem proves that this check passes after a genomic match and successful
+  projection into the same transcript. The classifier accepts only
   SNVs, pure insertions, and pure deletions wholly within one exon and the CDS.
   Insertions must be strictly inside an exon and strictly inside the CDS;
   boundary membership, noncoding effects, and splice effects are unclassified.

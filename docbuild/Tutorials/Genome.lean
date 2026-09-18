@@ -1,5 +1,6 @@
 import VersoManual
 import Genome.Examples.ToyTranscript
+import Genome.Coord.Stranded
 
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
@@ -230,8 +231,10 @@ theorem mature_length :
 ```
 
 `Transcript genome cdna` holds more than a list of exons: its evidence fields
-require disjoint genomic intervals, a consistent strand and ordering, and an
-exact tiling of cDNA. The exons have a gap in genomic coordinates but touch in
+require at least one exon, a consistent strand and ordering, and an exact
+tiling of cDNA. Genomic disjointness follows from that ordering, and the
+nonempty exon list forces a positive cDNA length. The exons have a gap in genomic
+coordinates but touch in
 cDNA coordinates. Splicing removes the intron and excludes the trailing flank.
 
 ```lean
@@ -245,6 +248,26 @@ theorem exons_touch_in_cdna :
 `:= removes_intron` and the other names above reuse existing proofs. In a tactic
 block, `by exact removes_intron` would supply the same evidence. Reusing a
 theorem makes the dependency on an existing result explicit.
+
+Biological upstream also depends on strand. `GIA.upstreamOf` accepts that strand
+explicitly; `GIA.downstreamOf` gives the opposite order. Looking at the same two
+genomic regions from opposite strands reverses their relationship:
+
+```lean (name := strandOrder)
+#eval
+  (decide (GIA.upstreamOf .plus
+    exon1.genomic exon2.genomic),
+   decide (GIA.upstreamOf .minus
+    exon1.genomic exon2.genomic))
+```
+
+```leanOutput strandOrder
+(true, false)
+```
+
+The stored coordinates remain forward coordinates. The shorter `GIA.upstream`
+and `GIA.downstream` names describe forward-coordinate geometry without a
+strand argument. Use the `Of` versions when interpreting a transcript's strand.
 
 # Follow genomic position 9 into the transcript
 
@@ -358,6 +381,50 @@ An equivalence `P ↔ Q` has a forward direction `.mp`, which turns evidence of
 `P` into evidence of `Q`. Here the input is the proved classification result;
 the output is the translation-preservation claim expressed by the model. This
 meaning of “synonymous” makes no claim about other possible biological effects.
+
+# Why a projected reference allele still matches
+
+The genomic reference check compares an edit's claimed allele with the bases at
+its genomic span. After projection, the coordinates refer to cDNA, and a minus
+strand also reverses and complements that allele. We need a general connection
+between this projected edit and the sequence produced by splicing.
+
+`Edit.projectTranscript_referenceMatches` supplies that connection. The next
+checked theorem takes an arbitrary edit, transcript, reference sequence, and
+projected edit. `hr` supplies a genomic reference match, while `hp` supplies the
+successful projection. Applying the library theorem turns these two facts into
+the reference match in the spliced transcript:
+
+```lean
+theorem projected_reference_is_coherent
+    {G Tx : Space}
+    (e : Edit G) (tx : Transcript G Tx)
+    (ref : Sequence G) (p : Edit Tx)
+    (hr : e.ReferenceMatches ref)
+    (hp : e.projectTranscript tx = some p) :
+    p.ReferenceMatches (tx.splice ref) :=
+  e.projectTranscript_referenceMatches tx ref p hr hp
+```
+
+The binders `{G Tx : Space}` let Lean infer the genomic and cDNA coordinate
+spaces from the edit and transcript. This theorem does not enumerate a few
+selected variants. Its variables make the
+claim apply to every successful projection in the model, on either strand. The
+proof uses the transcript's exact cDNA tiling to recover each exon's bases, then
+shows that contained slicing agrees with coordinate projection. On the minus
+strand, reversing a slice also reverses its offset within the exon.
+
+The named `projected_snv_reference_matches` theorem in
+`Genome/Examples/MinusTranscript.lean` uses the exon-level version of this result:
+a genomic `A` at `[8, 9)` becomes a cDNA `T` at `[2, 3)`. The fixture checks the
+input reference and the independently specified projected edit, then obtains
+the output reference match by applying the general theorem. This separates the
+concrete input checks from the proof connecting them.
+
+`codingChange` keeps its second runtime reference check. The theorem proves that
+this check must pass once the first genomic reference check and projection have
+succeeded on the same inputs. Proving that applying arbitrary edits commutes
+with splicing would be a stronger statement and is not established here.
 
 # Rejections are part of the model
 

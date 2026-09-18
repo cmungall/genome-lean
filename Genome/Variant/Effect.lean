@@ -1,4 +1,4 @@
-import Genome.Variant.Edit
+import Genome.Variant.Projection
 import Genome.Transcript.CDS
 
 namespace Genome
@@ -42,6 +42,8 @@ theorem classifySequences_synonymous_iff (code : GeneticCode) (before after : Li
       · by_cases hl : before.length = after.length <;> simp [hp, hl, eq_comm]
 
 /-- Reference-check in genomic and transcript coordinates, then edit only the CDS slice.
+The second reference check is retained at runtime; `Edit.projectTranscript_referenceMatches`
+proves it redundant after a genomic reference match and successful projection with these inputs.
 An insertion exactly at a CDS boundary is left unclassified because its coding membership
 requires a boundary convention. Noncoding, splice-crossing, and complex edits return `none`. -/
 def codingChange (tx : Transcript G Tx) (cds : CDS Tx) (reference : Sequence G)

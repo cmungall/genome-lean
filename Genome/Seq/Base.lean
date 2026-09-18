@@ -60,5 +60,20 @@ theorem slice_abutting (seq : Sequence S) (x y : Span S) (h : x.abuts y) :
     omega
   simp only [slice, Span.append_lo, Span.append_len, List.take_add, List.drop_drop, hmid]
 
+/-- A contained slice can be extracted from its containing slice using the
+relative offset. This includes empty slices at either containing endpoint. -/
+theorem slice_contained (seq : Sequence S) (outer inner : Span S)
+    (contained : outer.contains inner) :
+    ((seq.slice outer).drop (inner.lo - outer.lo)).take inner.len = seq.slice inner := by
+  have outer_order := outer.ordered
+  have inner_order := inner.ordered
+  obtain ⟨left, right⟩ := contained
+  have offset : outer.lo + (inner.lo - outer.lo) = inner.lo := by omega
+  have length_bound : inner.len ≤ outer.len - (inner.lo - outer.lo) := by
+    dsimp [Span.len]
+    omega
+  simp only [slice, List.drop_take, List.drop_drop, List.take_take, offset,
+    Nat.min_eq_left length_bound]
+
 end Sequence
 end Genome

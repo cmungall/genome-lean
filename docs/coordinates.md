@@ -61,8 +61,20 @@ endpoint equivalence theorems define the public contract. The table uses
 | `coextensive x y` | `a.lo = b.lo ∧ a.hi = b.hi` |
 | `disjoint x y` | `a.hi ≤ b.lo ∨ b.hi ≤ a.lo` |
 
-Upstream and downstream use forward coordinates and include adjacency. They do
-not inspect strand. GIA `starts` is an inclusive prefix relation; `finishes` is
+**Use `GIA.upstreamOf strand` and `GIA.downstreamOf strand` for biological order.**
+The shorter `upstream` and `downstream` names in the table describe only forward
+coordinates and include adjacency; they do not inspect strand. On the plus
+strand `upstreamOf` means `a.hi ≤ b.lo`, while on the minus strand it means
+`b.hi ≤ a.lo`. `downstreamOf` reverses these conditions. The endpoint theorems
+make both relations decidable without changing the stored coordinate convention.
+
+`upstreamOf_minus_iff_reversed` and `downstreamOf_minus_iff_reversed` identify
+minus-strand order with forward order after applying `revRegion` to both
+operands. [`StrandedRelations.lean`](../Genome/Examples/StrandedRelations.lean)
+checks both strands, including a high-coordinate flank upstream of a minus
+transcript. Adjacent flanks are included on either strand.
+
+GIA `starts` is an inclusive prefix relation; `finishes` is
 an inclusive suffix relation. Both hold when `x = y`. GIA overlap includes
 containment and coextensiveness, and excludes adjacency. These named conventions
 are choices of this library and are made explicit to avoid ambiguity.
@@ -74,6 +86,45 @@ Stored spans use forward coordinates. `revSpan x` maps `[lo, hi)` to
 endpoints and empty spans, and is involutive. `Strand.orient` selects the identity
 for `plus` and this reversal for `minus`.
 
+## Transcript invariants
+
+A `Transcript G Tx` requires at least one nonempty exon. Consequently `Tx.length`
+is positive: empty exon lists and zero-length transcript spaces are rejected.
+Exons appear in transcription order on a consistent strand; this order implies
+their genomic spans are disjoint, so callers do not supply a second disjointness
+proof. `Transcript.exons_ne_nil`, `length_pos`, and `genomic_disjoint` expose
+these facts. The exon projections must tile the whole cDNA coordinate space.
+
+Adjacent genomic exons are permitted on either strand. Their gap is empty and
+does not produce an intron. `TranscriptEnvelope` only checks exact envelope
+containment and attained endpoints; exon nonemptiness is already guaranteed by
+the transcript type. Checked witnesses live in
+[`TranscriptInvariants.lean`](../Genome/Examples/TranscriptInvariants.lean).
+
 Executable witnesses for all thirteen Allen outcomes and the boundary cases
 above are checked in
 [`Genome/Examples/AllenRelations.lean`](../Genome/Examples/AllenRelations.lean).
+
+## Reference coherence of projected edits
+
+`Edit.projectExon_referenceMatches` proves that a genomic reference allele still
+matches after projection into any exon belonging to the transcript. Its inputs
+are a genomic reference match, exon membership, and a successful exon projection.
+`Edit.projectTranscript_referenceMatches` gives the corresponding guarantee for
+the transcript's unique successful projection, without requiring the caller to
+identify the exon.
+
+Both statements compare against `tx.splice reference` using the same reference
+and transcript. Exact cDNA tiling recovers each member exon's oriented bases at
+its cDNA span. Contained genomic slices then agree with their projected slices;
+on the minus strand this reverses slice offsets and complements the alleles.
+The proof also covers empty reference alleles when projection succeeds. It does
+not change the policy that insertions exactly at exon boundaries are rejected.
+
+`codingChange` retains its second runtime reference check. The transcript theorem
+proves that this check must pass after the first genomic reference check and a
+successful projection. This is a reference-coherence guarantee; a general
+theorem that applying edits commutes with splicing remains separate future work.
+[`MinusTranscript.lean`](../Genome/Examples/MinusTranscript.lean) derives a
+minus-strand reference match from both general theorems, with an independently
+specified projected edit.
