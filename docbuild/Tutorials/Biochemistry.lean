@@ -1,6 +1,7 @@
 import VersoManual
 import Biochemistry.Examples.ATPHydrolysis
 import Biochemistry.Examples.Reactions
+import Biochemistry.Examples.Combination
 
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
@@ -377,14 +378,140 @@ theorem tutorialZeroScalingErasesImbalance :
 This boundary case explains why a precise theorem includes assumptions that a
 casual description of scaling might leave unstated.
 
+# Combine steps without losing participants
+
+An overall stoichiometric equation can be assembled from balanced steps.
+`Reaction.add` adds the reactant coefficients and product coefficients separately.
+For a shared composition assignment, balance follows from the two input proofs:
+
+```lean
+theorem tutorialAdditionPreservesBalance
+    (r q : Reaction Species)
+    (hr : r.Balanced composition)
+    (hq : q.Balanced composition) :
+    (r.add q).Balanced composition := hr.add hq
+```
+
+The new combination example reuses the small hydrogen species model. It adds
+H₂ → 2 H to twice H → H⁺ + e⁻. These are formal stoichiometric steps; their
+combination makes no assertion about reaction conditions or a physical mechanism.
+
+```lean
+open Combination
+
+theorem tutorialCombinedEquationBalanced :
+    ionizationPathway.Balanced Reactions.composition :=
+  ionizationPathway_balanced
+
+theorem tutorialCombinedHydrogenGas :
+    ionizationPathway.net .hydrogenGas = -1 := by decide
+
+theorem tutorialCombinedProtons :
+    ionizationPathway.net .proton = 2 := by decide
+
+theorem tutorialCombinedElectrons :
+    ionizationPathway.net .electron = 2 := by decide
+```
+
+The net equation is H₂ → 2 H⁺ + 2 e⁻. Neutral H is an intermediate: one step
+produces it and the other consumes it. It remains recorded on both sides of
+the combined equation, even though its net coefficient is zero:
+
+```lean
+theorem tutorialRetainedIntermediate :
+    ionizationPathway.reactants .hydrogenAtom = 2 ∧
+      ionizationPathway.products .hydrogenAtom = 2 :=
+  by decide
+
+theorem tutorialIntermediateCancelsInNet :
+    ionizationPathway.net .hydrogenAtom = 0 := by decide
+```
+
+The general `net_add` theorem relates these two views: the net coefficient of
+each species in a sum is the sum of its net coefficients. Addition is associative
+and commutative as an operation on equations; it does not record pathway order.
+
+# Preserve missing composition as missing information
+
+A species may have an identity before its formula and charge are known.
+`PartialComposition Species Element` represents this honestly as a function to
+`Option (Composition Element)`: `some c` supplies an exact composition, while
+`none` supplies no composition. The combination example's `metadataExcept`
+keeps every existing composition except the selected missing entry.
+
+```lean
+def tutorialMissingWaterComposition :
+    PartialComposition
+      Reactions.Species Reactions.Element :=
+  metadataExcept .water
+
+theorem tutorialUnknownWaterProduct :
+    Reactions.waterFormation.checkPartialBalance
+      tutorialMissingWaterComposition = .unknown :=
+  by decide
+```
+
+`checkPartialBalance` returns one of three values: `balanced`, `unbalanced`, or
+`unknown`. Unlike omitting water from the equation, this example keeps its
+coefficient and records that its metadata is missing. The checker cannot use
+the ordinary atom and charge totals until all participants have metadata.
+
+The coverage rule includes any species occurring on either side. Zero net
+coefficient does not excuse an unknown intermediate or unchanged participant:
+
+```lean
+theorem tutorialUnknownIntermediate :
+    ionizationPathway.checkPartialBalance
+      (metadataExcept .hydrogenAtom) = .unknown := by decide
+
+theorem tutorialUnknownUnchangedParticipant :
+    Reactions.unchangedParticipant.checkPartialBalance
+      tutorialMissingWaterComposition = .unknown :=
+  by decide
+```
+
+This is a deliberately conservative metadata policy. Cancellation might suffice
+to prove a particular equation balanced mathematically, but the checker still
+reports incomplete participant metadata as `unknown`. Unknown species absent
+from both sides have no effect on either acceptance or rejection:
+
+```lean
+theorem tutorialAbsentUnknownAccepted :
+    Reactions.waterFormation.checkPartialBalance
+      (metadataExcept .ethanol) = .balanced :=
+  absent_unknown_balanced
+
+theorem tutorialAbsentUnknownRejected :
+    Reactions.missingWaterCoefficient.checkPartialBalance
+      (metadataExcept .ethanol) = .unbalanced :=
+  absent_unknown_unbalanced
+```
+
+When all metadata is supplied, the new checker agrees with the existing Boolean
+checker, with `true` becoming `balanced` and `false` becoming `unbalanced`:
+
+```lean
+theorem tutorialPartialCheckerAgreement
+    (r : Reaction Species) :
+    r.checkPartialBalance (fun s => some (composition s)) =
+      if r.checkBalance composition then .balanced
+      else .unbalanced :=
+  Reaction.checkPartialBalance_total r composition
+```
+
+The soundness theorems say more: an accepted or rejected result remains correct
+under every total composition assignment that agrees with the supplied entries.
+Arbitrary compositions assigned to absent species cannot change that result.
+The checker does not infer the formulas or charges of missing participants.
+
 # What this establishes before genome-scale models
 
 The checker establishes exact atom and charge conservation for the represented
 participants. It does not establish that the supplied formulas are correct,
 that all relevant elements were included, or that an equation is feasible.
-Unknown formulas, unspecified protonation, compartments, and boundary exchanges
-need explicit modeling policies. Filling unknown data with zero would change
-the scientific claim.
+Unknown formulas can now be preserved as missing metadata. Unspecified
+protonation, compartments, and boundary exchanges still need explicit modeling
+policies. Filling unknown data with zero would change the scientific claim.
 
 Signed net coefficients provide a natural starting point for a stoichiometric
 matrix whose columns are reactions. That is still distinct from a flux model.
