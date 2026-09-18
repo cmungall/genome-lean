@@ -80,6 +80,18 @@ theorem unknown_electron :
 
 theorem unchanged_participant_has_zero_net : unchangedParticipant.net .water = 0 := by decide
 
+/-- Presence on either side counts, including an intermediate with zero net. -/
+theorem participants_include_products_and_cancelled_intermediates :
+    waterFormation.Participates .hydrogenGas ∧
+    waterFormation.Participates .water ∧
+    ionizationPathway.Participates .hydrogenAtom ∧
+    ¬ waterFormation.Participates .ethanol := by decide
+
+/-- Coverage ignores absent species but still requires cancelled intermediates. -/
+theorem metadata_coverage_distinguishes_absence_from_cancellation :
+    waterFormation.KnownParticipants (metadataExcept .ethanol) ∧
+    ¬ ionizationPathway.KnownParticipants (metadataExcept .hydrogenAtom) := by decide
+
 /-- Zero net coefficient does not excuse missing metadata for a participant. -/
 theorem unknown_unchanged_participant :
     unchangedParticipant.checkPartialBalance (metadataExcept .water) = .unknown := by decide
