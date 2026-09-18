@@ -13,10 +13,12 @@ bioRxiv preprint, 2014. DOI: [10.1101/006650](https://doi.org/10.1101/006650).
 
 namespace Genome.GIA
 
-/-- Upstream includes abutment and uses forward coordinates, independently of strand. -/
+/-- Forward-coordinate upstream, including abutment and independently of strand.
+Use `upstreamOf` from `Genome.Coord.Stranded` for biological strand-relative order. -/
 def upstream (x y : Region S) : Prop :=
   AllenRel.before.Holds x y ∨ AllenRel.meets.Holds x y
 
+/-- Forward-coordinate downstream. Use `downstreamOf` for strand-relative order. -/
 def downstream (x y : Region S) : Prop :=
   AllenRel.after.Holds x y ∨ AllenRel.metBy.Holds x y
 
@@ -31,6 +33,7 @@ def overlaps (x y : Region S) : Prop :=
   AllenRel.contains.Holds x y ∨ AllenRel.startedBy.Holds x y ∨
   AllenRel.overlappedBy.Holds x y
 
+/-- Compatibility spelling for inclusive interval intersection; identical to `overlaps`. -/
 abbrev overlapping := @overlaps
 
 /-- Inclusive containment, permitting either or both shared endpoints. -/

@@ -26,7 +26,6 @@ end FeatureModel
 /-- A transcript's genomic envelope contains every exon and has both endpoints
 attained by exons. Endpoint witnesses make this an exact envelope, not padding. -/
 def TranscriptEnvelope (tx : Transcript G Tx) (extent : Region G) : Prop :=
-  tx.exons ≠ [] ∧
   (∀ e ∈ tx.exons, extent.span.contains e.genomic.span) ∧
   (∃ e ∈ tx.exons, extent.span.lo = e.genomic.span.lo) ∧
   (∃ e ∈ tx.exons, extent.span.hi = e.genomic.span.hi)

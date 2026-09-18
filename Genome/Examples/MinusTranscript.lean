@@ -26,7 +26,7 @@ def lowExon : ExonProjection genome cdna where
 def transcript : Transcript genome cdna where
   exons := [highExon, lowExon]
   strand := .minus
-  genomic_disjoint := by decide
+  nonempty := by decide
   consistent_strand := by simp [highExon, lowExon]
   genomic_order := by decide
   cdna_tiling := by decide

@@ -169,10 +169,15 @@ assembly mappings.
   cannot. Base positions exclude the endpoint after the last base. All stored
   genomic coordinates use the forward assembly orientation. See
   [the coordinate contract](docs/coordinates.md) for the exact GIA conventions.
+- Use `GIA.upstreamOf strand` and `GIA.downstreamOf strand` for biological
+  upstream/downstream. The shorter `upstream` and `downstream` predicates use
+  forward coordinates independently of strand; all four include adjacency.
 - A `Space` is identified structurally by its name and length. Callers must use
   distinct names for distinct assemblies/contigs that have the same length.
-- Transcripts contain exons in transcription order, on one strand. Their genomic
-  regions are disjoint and their cDNA regions tile the full mature transcript.
+- Transcripts contain at least one exon in transcription order, on one strand,
+  and have positive cDNA length. Genomic order implies exon disjointness; their
+  cDNA regions tile the full mature transcript. Genomically abutting exons are
+  permitted and contribute no intron between them.
   Genomic point projection is partial; valid cDNA points have genomic sources.
 - DNA contains only A, C, G, and T. The full standard nuclear genetic code is
   checked against [NCBI table 1](https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi?chapter=tgencodes#SG1).

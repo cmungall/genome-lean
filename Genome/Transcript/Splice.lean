@@ -135,11 +135,11 @@ instance (es : List (ExonProjection G Tx)) (lo hi : Nat) : Decidable (cdnaTiles 
     exact @instDecidableAnd (e.cdna.span.lo = lo) (cdnaTiles es e.cdna.span.hi hi)
       (inferInstanceAs (Decidable (e.cdna.span.lo = lo))) (ih _)
 
-/-- Mature transcript exons are in transcription order and tile cDNA exactly. -/
+/-- A mature transcript has at least one exon, in transcription order, and tiles cDNA exactly. -/
 structure Transcript (G Tx : Space) where
   exons : List (ExonProjection G Tx)
+  nonempty : exons ≠ []
   strand : Strand
-  genomic_disjoint : exons.Pairwise (fun a b => a.genomic.span.disjoint b.genomic.span)
   consistent_strand : ∀ e ∈ exons, e.strand = strand
   genomic_order : exons.Pairwise (fun a b => match strand with
     | .plus => a.genomic.span.hi ≤ b.genomic.span.lo
@@ -147,6 +147,26 @@ structure Transcript (G Tx : Space) where
   cdna_tiling : cdnaTiles exons 0 Tx.length
 
 namespace Transcript
+
+/-- Every transcript contains an exon; an empty tiling is not a transcript. -/
+theorem exons_ne_nil (t : Transcript G Tx) : t.exons ≠ [] := t.nonempty
+
+/-- Nonempty exon regions force a positive transcript coordinate length. -/
+theorem length_pos (t : Transcript G Tx) : 0 < Tx.length := by
+  cases he : t.exons with
+  | nil => exact False.elim (t.nonempty he)
+  | cons e es =>
+    have hn := e.cdna.nonempty
+    have hb := e.cdna.span.bounded
+    omega
+
+/-- Transcription order already implies genomic disjointness, on either strand. -/
+theorem genomic_disjoint (t : Transcript G Tx) :
+    t.exons.Pairwise (fun a b => a.genomic.span.disjoint b.genomic.span) := by
+  apply t.genomic_order.imp
+  intro a b h
+  cases hs : t.strand <;> simp only [hs] at h <;>
+    simp only [Span.disjoint, Span.overlaps] <;> omega
 
 def projectCDNA : List (ExonProjection G Tx) → Nat → Option Nat
   | [], _ => none

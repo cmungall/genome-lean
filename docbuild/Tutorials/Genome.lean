@@ -1,5 +1,6 @@
 import VersoManual
 import Genome.Examples.ToyTranscript
+import Genome.Coord.Stranded
 
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
@@ -230,8 +231,10 @@ theorem mature_length :
 ```
 
 `Transcript genome cdna` holds more than a list of exons: its evidence fields
-require disjoint genomic intervals, a consistent strand and ordering, and an
-exact tiling of cDNA. The exons have a gap in genomic coordinates but touch in
+require at least one exon, a consistent strand and ordering, and an exact
+tiling of cDNA. Genomic disjointness follows from that ordering, and the
+nonempty exon list forces a positive cDNA length. The exons have a gap in genomic
+coordinates but touch in
 cDNA coordinates. Splicing removes the intron and excludes the trailing flank.
 
 ```lean
@@ -245,6 +248,26 @@ theorem exons_touch_in_cdna :
 `:= removes_intron` and the other names above reuse existing proofs. In a tactic
 block, `by exact removes_intron` would supply the same evidence. Reusing a
 theorem makes the dependency on an existing result explicit.
+
+Biological upstream also depends on strand. `GIA.upstreamOf` accepts that strand
+explicitly; `GIA.downstreamOf` gives the opposite order. Looking at the same two
+genomic regions from opposite strands reverses their relationship:
+
+```lean (name := strandOrder)
+#eval
+  (decide (GIA.upstreamOf .plus
+    exon1.genomic exon2.genomic),
+   decide (GIA.upstreamOf .minus
+    exon1.genomic exon2.genomic))
+```
+
+```leanOutput strandOrder
+(true, false)
+```
+
+The stored coordinates remain forward coordinates. The shorter `GIA.upstream`
+and `GIA.downstream` names describe forward-coordinate geometry without a
+strand argument. Use the `Of` versions when interpreting a transcript's strand.
 
 # Follow genomic position 9 into the transcript
 

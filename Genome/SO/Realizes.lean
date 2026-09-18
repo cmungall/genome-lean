@@ -79,11 +79,11 @@ theorem derived_intron (tx : Transcript G Tx) (extent : Region G) (h : extent �
 /-- Transcript realization entails the genomic containment relationship for every exon. -/
 theorem transcript_contains_exons (tx : Transcript G Tx) (extent : Region G)
     (h : Realizes (.genomic tx extent) .transcript) :
-    ∀ e ∈ tx.exons, extent.span.contains e.genomic.span := h.2.1
+    ∀ e ∈ tx.exons, extent.span.contains e.genomic.span := h.1
 
 theorem gene_contains_exons (tx : Transcript G Tx) (extent : Region G)
     (h : Realizes (.genomic tx extent) .gene) :
-    ∀ e ∈ tx.exons, extent.span.contains e.genomic.span := h.2.1
+    ∀ e ∈ tx.exons, extent.span.contains e.genomic.span := h.1
 
 /-- An ontology-level synonymous claim is equivalent to the executable classifier,
 whose correctness theorem connects that classification to translated sequences. -/
