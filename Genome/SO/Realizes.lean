@@ -1,6 +1,6 @@
 import Genome.Feature.Basic
 import Genome.SO.Terms
-import Genome.Variant.Effect
+import Genome.Variant.FineEffect
 
 namespace Genome
 
@@ -20,6 +20,26 @@ def Realizes (model : FeatureModel) (term : SOTerm) : Prop :=
       edit.ReferenceMatches reference ∧ edit.ref ≠ edit.alt
   | .synonymousVariant, .variant tx cds reference edit =>
       SynonymousVariant tx cds reference edit GeneticCode.standard
+  | .codingSequenceVariant, .variant tx cds reference edit =>
+      (classifyCodingEffect tx cds reference edit).isSome = true
+  | .proteinAlteringVariant, .variant tx cds reference edit =>
+      classifyCodingEffect tx cds reference edit = some .aminoAcidChange ∨
+      classifyCodingEffect tx cds reference edit = some .frameshift ∨
+      classifyCodingEffect tx cds reference edit = some .inframeIndel
+  | .frameshiftVariant, .variant tx cds reference edit =>
+      classifyCodingEffect tx cds reference edit = some .frameshift
+  | .inframeIndel, .variant tx cds reference edit =>
+      classifyCodingEffect tx cds reference edit = some .inframeIndel
+  | .missenseVariant, .variant tx cds reference edit =>
+      classifyCodingEffectFine tx cds reference edit = some .missense
+  | .stopGained, .variant tx cds reference edit =>
+      classifyCodingEffectFine tx cds reference edit = some .stopGained ∨
+      classifyCodingEffectFine tx cds reference edit = some .stopChanged
+  | .stopLost, .variant tx cds reference edit =>
+      classifyCodingEffectFine tx cds reference edit = some .stopLost ∨
+      classifyCodingEffectFine tx cds reference edit = some .stopChanged
+  | .stopRetainedVariant, .variant tx cds reference edit =>
+      classifyCodingEffectFine tx cds reference edit = some .stopRetained
   | _, _ => False
 
 /-- Even the semantic variant predicate is decidable through its verified classifier. -/
@@ -107,6 +127,91 @@ theorem synonymous_is_sequenceVariant (model : FeatureModel)
         intro hk
         simp [codingChange, hr, hk] at hc
       exact ⟨hr, by intro he; exact hk (by simp [Edit.kind, he])⟩
+
+end Realizes
+
+/-- Broad amino-acid changes map to protein-altering, not to missense: the
+coarse class also contains stop gain and loss. -/
+def CodingEffect.soTerm : CodingEffect → SOTerm
+  | .synonymous => .synonymousVariant
+  | .aminoAcidChange => .proteinAlteringVariant
+  | .frameshift => .frameshiftVariant
+  | .inframeIndel => .inframeIndel
+
+namespace Realizes
+
+/-- Every successful coarse outcome has an ontology interpretation. -/
+theorem classified_effect (tx : Transcript G Tx) (cds : CDS Tx)
+    (reference : Sequence G) (edit : Edit G) (effect : CodingEffect)
+    (h : classifyCodingEffect tx cds reference edit = some effect) :
+    Realizes (.variant tx cds reference edit) effect.soTerm := by
+  cases effect with
+  | synonymous => exact (classifyCodingEffect_synonymous_iff _ _ _ _ _).mp h
+  | aminoAcidChange => exact Or.inl h
+  | frameshift => exact h
+  | inframeIndel => exact h
+
+theorem frameshift_iff_classified (tx : Transcript G Tx) (cds : CDS Tx)
+    (reference : Sequence G) (edit : Edit G) :
+    Realizes (.variant tx cds reference edit) .frameshiftVariant ↔
+      classifyCodingEffect tx cds reference edit = some .frameshift := Iff.rfl
+
+theorem inframeIndel_iff_classified (tx : Transcript G Tx) (cds : CDS Tx)
+    (reference : Sequence G) (edit : Edit G) :
+    Realizes (.variant tx cds reference edit) .inframeIndel ↔
+      classifyCodingEffect tx cds reference edit = some .inframeIndel := Iff.rfl
+
+theorem missense_iff_classified (tx : Transcript G Tx) (cds : CDS Tx)
+    (reference : Sequence G) (edit : Edit G) :
+    Realizes (.variant tx cds reference edit) .missenseVariant ↔
+      classifyCodingEffectFine tx cds reference edit = some .missense := Iff.rfl
+
+theorem stopRetained_iff_classified (tx : Transcript G Tx) (cds : CDS Tx)
+    (reference : Sequence G) (edit : Edit G) :
+    Realizes (.variant tx cds reference edit) .stopRetainedVariant ↔
+      classifyCodingEffectFine tx cds reference edit = some .stopRetained := Iff.rfl
+
+theorem stopRetained_is_synonymous (model : FeatureModel)
+    (h : Realizes model .stopRetainedVariant) : Realizes model .synonymousVariant := by
+  cases model with
+  | genomic _ _ => exact False.elim h
+  | coding _ => exact False.elim h
+  | variant tx cds reference edit => exact stopRetained_synonymous _ _ _ _ _ h
+
+theorem frameshift_not_synonymous (model : FeatureModel)
+    (h : Realizes model .frameshiftVariant) : ¬ Realizes model .synonymousVariant := by
+  cases model with
+  | genomic _ _ => exact False.elim h
+  | coding _ => exact False.elim h
+  | variant tx cds reference edit => exact Genome.frameshift_not_synonymous _ _ _ _ _ h
+
+theorem missense_is_proteinAltering (model : FeatureModel)
+    (h : Realizes model .missenseVariant) : Realizes model .proteinAlteringVariant := by
+  cases model with
+  | genomic _ _ => exact False.elim h
+  | coding _ => exact False.elim h
+  | variant tx cds reference edit =>
+      exact Or.inl (fine_classification_coarse _ _ _ _ _ _ h)
+
+theorem stopGained_is_proteinAltering (model : FeatureModel)
+    (h : Realizes model .stopGained) : Realizes model .proteinAlteringVariant := by
+  cases model with
+  | genomic _ _ => exact False.elim h
+  | coding _ => exact False.elim h
+  | variant tx cds reference edit =>
+      rcases h with h | h
+      · exact Or.inl (fine_classification_coarse _ _ _ _ _ _ h)
+      · exact Or.inl (fine_classification_coarse _ _ _ _ _ _ h)
+
+theorem stopLost_is_proteinAltering (model : FeatureModel)
+    (h : Realizes model .stopLost) : Realizes model .proteinAlteringVariant := by
+  cases model with
+  | genomic _ _ => exact False.elim h
+  | coding _ => exact False.elim h
+  | variant tx cds reference edit =>
+      rcases h with h | h
+      · exact Or.inl (fine_classification_coarse _ _ _ _ _ _ h)
+      · exact Or.inl (fine_classification_coarse _ _ _ _ _ _ h)
 
 end Realizes
 end Genome
