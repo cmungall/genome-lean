@@ -426,6 +426,55 @@ this check must pass once the first genomic reference check and projection have
 succeeded on the same inputs. Proving that applying arbitrary edits commutes
 with splicing would be a stronger statement and is not established here.
 
+# Multi-base changes and stop-aware effects
+
+An equal-length replacement can change several bases at once. The fixture's
+`complexReplacement` replaces `GC` with `AA` inside the second exon. It now
+has kind `mnv` and a checked coding effect:
+
+```lean
+theorem multibase_kind :
+    complexReplacement.kind = .mnv :=
+  complex_replacement_is_mnv
+
+theorem multibase_effect :
+    classifyCodingEffect
+      transcript coding reference complexReplacement =
+        some .aminoAcidChange :=
+  classifies_multibase_replacement
+```
+
+An inversion is a more specific multi-base replacement: its alternative allele
+is the reverse complement of its reference allele. The kind classifier gives
+inversion precedence over MNV. Both use the same reference and containment
+checks as the substitution above.
+
+The coarse `aminoAcidChange` label includes stop gain and stop loss. A finer
+classifier makes those consequences explicit while preserving the old result:
+
+```lean
+theorem nonsense_refinement :
+    classifySequencesFine GeneticCode.standard
+      [T, G, G] [T, G, A] = some .stopGained := by decide
+
+theorem retained_stop_refinement :
+    classifySequencesFine GeneticCode.standard
+      [T, A, A] [T, A, G] = some .stopRetained := by decide
+
+theorem fine_recovers_coarse
+    (code : GeneticCode) (before after : List Base) :
+    (classifySequencesFine code before after).map
+      FineCodingEffect.coarse =
+        classifySequences code before after :=
+  classifySequencesFine_coarse _ _ _
+```
+
+`TGG` encodes tryptophan and `TGA` is a stop; this is not a missense change.
+`TAA` and `TAG` are both stops, so the second substitution retains translation.
+Stop-retained additionally requires the stop codon's DNA to change; an unchanged
+stop elsewhere does not confer this label. Mixed events can gain a stop at one
+position and lose another, and receive the explicit `stopChanged` label.
+
 # Rejections are part of the model
 
 The fixture's `wrongReference` is made from the same substitution with its
@@ -456,7 +505,7 @@ theorem intronic_edit_rejected :
 
 In these APIs, `none` records an unavailable result. It is not a claim that the
 variant is biologically harmless. The current coding-effect pipeline also
-leaves certain boundary and complex edits unclassified; interpreting intronic
+leaves certain boundary and mixed-length replacements unclassified; interpreting intronic
 effects or splice-site disruption requires additional models.
 
 To continue exploring, inspect `Genome/Examples/MinusTranscript.lean` for reverse
@@ -465,6 +514,9 @@ strand orientation, then compare the insertion and deletion cases later in
 result first, then state it as a named `theorem`. For a finite concrete check,
 `by decide` often suffices; for a general guarantee, reuse or prove a theorem
 that states the relevant assumptions.
+
+`Genome/Examples/Inversions.lean`, `Substitutions.lean`, and `StopEffects.lean`
+continue this route with both-strand examples and explicit translated outcomes.
 
 ```lean
 end GenomeTutorial

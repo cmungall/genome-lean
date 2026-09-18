@@ -3,7 +3,8 @@ import Genome.Transcript.CDS
 
 namespace Genome
 
-/-- A deliberately small effect vocabulary. Stop gains/losses are amino-acid changes. -/
+/-- The coarse vocabulary, preserved for compatibility. Stop gains/losses are
+amino-acid changes here; `FineCodingEffect` distinguishes them from missense. -/
 inductive CodingEffect where
   | synonymous | aminoAcidChange | frameshift | inframeIndel
   deriving DecidableEq, Repr
@@ -45,7 +46,8 @@ theorem classifySequences_synonymous_iff (code : GeneticCode) (before after : Li
 The second reference check is retained at runtime; `Edit.projectTranscript_referenceMatches`
 proves it redundant after a genomic reference match and successful projection with these inputs.
 An insertion exactly at a CDS boundary is left unclassified because its coding membership
-requires a boundary convention. Noncoding, splice-crossing, and complex edits return `none`. -/
+requires a boundary convention. SNVs, inversions, MNVs, and pure indels are
+supported. Noncoding, splice-crossing, and mixed-length replacements return `none`. -/
 def codingChange (tx : Transcript G Tx) (cds : CDS Tx) (reference : Sequence G)
     (edit : Edit G) : Option (List Base × List Base) := do
   if ¬ edit.ReferenceMatches reference then none else do

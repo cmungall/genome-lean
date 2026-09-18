@@ -14,7 +14,9 @@ import Genome.Transcript.Splice
 import Genome.Transcript.CDS
 import Genome.Variant.Edit
 import Genome.Variant.Projection
+import Genome.Variant.Inversion
 import Genome.Variant.Effect
+import Genome.Variant.FineEffect
 import Genome.Assembly.Block
 import Genome.Assembly.Chain
 import Genome.Feature.Basic
@@ -32,6 +34,10 @@ import Genome.Examples.SequenceTables
 import Genome.Examples.MinusAssembly
 import Genome.Examples.FeatureSupport
 import Genome.Examples.ProjectionPrimitives
+import Genome.Examples.VariantFixtures
+import Genome.Examples.Inversions
+import Genome.Examples.Substitutions
+import Genome.Examples.StopEffects
 import Biochemistry
 import Biochemistry.Composition
 import Biochemistry.Reaction.Basic

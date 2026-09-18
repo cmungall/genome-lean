@@ -193,13 +193,20 @@ assembly mappings.
   classification additionally checks the spliced reference; the general projection
   theorem proves that this check passes after a genomic match and successful
   projection into the same transcript. The classifier accepts only
-  SNVs, pure insertions, and pure deletions wholly within one exon and the CDS.
+  SNVs, equal-length multi-nucleotide substitutions (MNVs), inversions, pure
+  insertions, and pure deletions wholly within one exon and the CDS.
   Insertions must be strictly inside an exon and strictly inside the CDS;
   boundary membership, noncoding effects, and splice effects are unclassified.
 - Effects are synonymous, amino-acid change (including stop gain/loss), frameshift,
-  or in-frame indel. The classifier proves synonymy against the computed CDS
+  or in-frame indel. A compatible finer classifier distinguishes missense,
+  stop gain, stop loss, mixed stop changes, and changed but retained stop codons.
+  Stop-retained implies synonymous; the broad amino-acid-change class is never
+  equated with missense. Every coarse outcome has an SO interpretation.
+  The classifier proves synonymy against the computed CDS
   before/after sequences. A general theorem commuting arbitrary genomic edits
   with splicing is not included; the SNV acceptance examples check concrete cases.
+  [Variant semantics](docs/variants.md) documents kind precedence, general
+  inversion roundtrips, stop conventions, and the checked both-strand examples.
 - Assembly mappings accept only spans contained in one block with no competing
   source overlaps, including partial overlaps with other blocks. A crossing span
   returns `none`, even across adjacent blocks. Duplicate matches return `none`

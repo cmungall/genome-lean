@@ -105,8 +105,15 @@ theorem deletion_inframe :
 theorem amino_acid_change :
     classifyCodingEffect transcript coding reference aminoAcidSNV = some .aminoAcidChange := by decide
 theorem rejects_no_change : classifyCodingEffect transcript coding reference noChange = none := by decide
-theorem rejects_complex_replacement :
-    classifyCodingEffect transcript coding reference complexReplacement = none := by decide
+theorem complex_replacement_is_mnv : complexReplacement.kind = .mnv := by decide
+theorem classifies_multibase_replacement :
+    classifyCodingEffect transcript coding reference complexReplacement = some .aminoAcidChange := by decide
+
+def mixedLengthReplacement : Edit genome :=
+  ⟨⟨7, 9, by decide, by decide⟩, [G, C], [A, A, A], by decide⟩
+
+theorem rejects_mixed_length_replacement :
+    classifyCodingEffect transcript coding reference mixedLengthReplacement = none := by decide
 
 def geneExtent : Region genome := ⟨⟨0, 10, by decide, by decide⟩, by decide⟩
 def intronExtent : Region genome := ⟨⟨3, 7, by decide, by decide⟩, by decide⟩
