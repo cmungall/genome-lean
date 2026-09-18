@@ -31,22 +31,25 @@ use. Add any new tactic import at its use site instead of importing all of
 
 `just test` runs `scripts/check.sh`, which:
 
-1. Runs source-policy regressions and scans Lean code, excluding comments,
+1. Discovers first-party library modules across all domains and requires their
+   inclusion in `Tests.All`, so new directories cannot silently escape the audit.
+2. Scans Lean code, excluding comments,
    docstrings, string literals, and tutorial prose. It rejects unfinished proofs,
    additional `axiom` declarations, anonymous `example` proofs, both
    `native_decide` and `decide +native`, direct compiler-trust references, and
    executable implementation overrides (`implemented_by` and `extern`).
-2. Discovers first-party library modules across all domains and requires their
-   inclusion in `Tests.All`, so new directories cannot silently escape the audit.
-3. Builds all library modules, proofs, and checked examples; compiler warnings are errors.
+3. Runs the source-policy regression suite, then builds all library modules,
+   proofs, and checked examples; compiler warnings are errors.
 4. Audits the transitive axioms of retained project declarations, including
    private ones and the named theorems used for every regression example.
    Only Lean's standard `propext`, `Classical.choice`, and `Quot.sound` are allowed.
 
 GitHub Actions runs `just test` on pushes to `main` and on pull requests, so a
 PR branch push has one verification run. New pushes cancel older runs for the
-same PR. CI caches the pinned toolchain, dependencies, and compiled modules;
-Lake still checks source changes and the proof audit runs every time.
+same PR. CI caches the pinned toolchain, dependencies, and compiled modules.
+Toolchain and lockfile hashes select compatible caches, with a separate build
+snapshot for each commit. Lake still checks source changes and the proof audit
+runs every time.
 Use `just build` for
 a build without the additional audit, or `just` to list commands. The recipes
 also find tools in elan's installation directory. The script remains directly
