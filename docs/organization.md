@@ -1,76 +1,73 @@
 # Repository organization
 
-The repository contains one Lake package and multiple independent biological
-domains. The package and repository retain the name GenomeLean; this does not
-require future domains to use the `Genome` namespace.
+Bend is the default implementation. `Genome/` and `Biochemistry/` remain
+independent biological domains; their `.lean` modules preserve the original
+formal reference alongside the `.bend` implementation.
 
 ```text
-Genome.lean                   public genomic imports
-GenomeLean.lean               compatibility import of Genome
+Genome.bend                   public genomic facade
 Genome/
-  Coord/ Seq/ Transcript/ Variant/ Assembly/ Feature/ SO/
-  Examples/                   checked genomic tutorials and regressions
-Biochemistry.lean             public biochemical imports
-Biochemistry/
-  Composition.lean
-  Reaction/
-    Basic.lean
-    Balance.lean
-  Examples/                   checked reaction examples
+  Coord.bend                  spaces, spans, strand, Allen and GIA
+  Seq.bend                    DNA, codons and genetic codes
+  Transcript.bend              exon chains and CDS
+  Variant.bend                 checked edits and effects
+  Assembly.bend                blocks and conservative chains
+  Feature.bend                 feature contexts and SO predicates
+  Examples/*.bend              plus/minus transcript examples
+Biochemistry.bend             compositions, reactions and conservation
+Biochemistry/Examples/*.bend  water, charge and ATP examples
+LAWS.bend                     universal claims
+PROOF.bend                    implementations of those claims
+main.bend                     runnable example
 Tests/
-  All.lean                    exhaustive imports for CI and proof auditing
-scripts/                      build and audit tooling
-docs/                         model contracts and design documentation
+  All.bend                    direct imports of every first-party Bend module
+  Acceptance.bend             independent expected-value proof regressions
+  API.bend                    template instantiations for runtime tests
+  runtime.ts                  independent JS/BigInt test oracles
+  Runtime.bend                JS/native smoke checks
+scripts/                      pinned compiler setup and verification
+bend-toolchain                exact upstream compiler commit
 ```
 
-## Dependency direction
+## Dependencies
 
-The core of each domain stands alone. In particular, `Biochemistry` does not
-import `Genome`. If both domains later need the same mathematical structure,
-extract it when there are concrete uses in both domains. Connections between
-domains, such as gene products participating in reactions, should live in
-explicit integration modules rather than creating cyclic domain dependencies.
+The genomic core and biochemical core do not depend on one another. Applications
+may compose them. Public library roots exclude examples. Genomic modules depend
+on coordinates and sequence, while variant/feature operations compose those
+lower-level models. A future format adapter must depend on the biological core;
+the core must never depend on an adapter. Add integration modules only for
+concrete connections, such as gene products participating in reactions.
 
-Public root modules collect the semantic library and exclude examples.
-`GenomeLean.lean` preserves the existing genomic import path; it does not make
-genomic consumers depend on biochemistry. Individual modules remain directly
-importable.
+Generated compilers, probes, and binaries belong in ignored `.bend/`. Lean and
+Mathlib artifacts belong in ignored `.lake/`. Do not vendor either dependency
+checkout into source control.
 
-Future format-specific representations belong with the domain they describe.
-For example, `Genome/Format/GFF3/` can contain raw rows, document structure,
-parsing, validation, and interpretation into the genomic core. The core must
-not import the adapter. Format validity and successful interpretation into a
-restricted biological model are separate properties. No GFF adapter is included
-in this refactor.
+## Adding Bend code
 
-Executable applications will live under `Apps/` and compose these libraries
-with file handling and command-line interfaces. Add application build targets
-and integration checks when an application is implemented.
+1. Add the source to its domain; keep examples beside the domain or subsystem.
+2. Import every new `.bend` file directly in `Tests/All.bend`.
+3. Add public behavior to the domain facade where appropriate.
+4. Add independent positive, boundary, and rejection cases. State universal
+   invariants in `LAWS.bend` and fill them in `PROOF.bend` when proven; do not
+   relabel finite regression checks as universal proofs.
+5. Document changed modeling assumptions and their sources.
+6. Run `just test`; use `just build` to verify the native example.
 
-## Examples and tests
+Bend uses two-space indentation, `UpperCamelCase` types/constructors, and
+`lowerCamelCase` functions. Law names follow the descriptive theorem names of
+the reference. There are no unchecked-recursion annotations, holes, or
+first-party foreign implementations. `scripts/check-bend.py` enforces module
+coverage and source restrictions; Bend checks types and proofs.
 
-Examples belong to their domain or subsystem. Existing end-to-end genomic
-examples remain in `Genome/Examples/`; a substantial subsystem can have its own
-`Examples/` directory. Examples are executable documentation: their definitions
-and propositions are checked by Lean, and they also protect against regressions.
+## Lean reference
 
-Additional test fixtures, command-line tests, and cross-domain integration tests
-can live under `Tests/`, grouped by domain when useful. A subsystem-specific test
-does not need to move out of its subsystem merely because it is called a test.
-The global part is the verification entry point and coverage enforcement.
+`Genome.lean` and `Biochemistry.lean` remain the public Lean roots;
+`GenomeLean.lean` preserves the genomic compatibility import. Public roots
+exclude examples, and `Tests/All.lean` gathers every Lean module.
+New Lean modules must be imported directly there; register new Lean domain roots
+and default targets in `lakefile.toml`. `just lean-test` retains the complete
+build and transitive axiom audit, including private declarations.
 
-## Adding a module or domain
-
-1. Put the Lean source under its domain, or another appropriately named root.
-2. Add its direct import to `Tests/All.lean`. Every first-party module must be
-   represented, including examples and new roots.
-3. If it is public library functionality, add it to the appropriate public
-   domain root. Keep example imports out of public roots.
-4. For a new domain, register its Lake library and default build target.
-5. Run `just test`.
-
-The check script discovers first-party Lean sources rather than relying on a
-fixed list of biological domains. Its module inventory also drives the proof
-audit, which identifies declarations by the modules that own them, including
-private declarations. Adding a directory must not provide a way to bypass
-coverage, incomplete-proof checks, or the transitive audit.
+The Bend workflow runs `just test` and `just build`. The separate Lean workflow
+runs `just lean-cache` and `just lean-test`. See [Bend verification](bend.md)
+for the precise difference in coverage and runtime representation.

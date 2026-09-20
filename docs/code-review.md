@@ -30,6 +30,7 @@ reuses a review comment while allowing inline findings.
 
 The reviewer inspects source, documentation, and existing CI results. File-edit
 and shell tools are disabled. It does not execute the build or replace Lean's
-proof checking: the separate Lean proofs workflow continues to run `just test`.
+proof checking: Bend models runs `just test`, and the separate Lean proofs
+workflow checks the retained reference with `just lean-test`.
 Feedback focuses on biological meaning, theorem strength, boundary cases,
 stoichiometry, and verification coverage as well as ordinary implementation bugs.

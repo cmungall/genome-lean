@@ -62,14 +62,16 @@ jobs:
               and translation behavior, and variant projection where relevant.
             - Species identity, exact stoichiometry, atom and charge conservation,
               and the distinction between balance and physical feasibility.
-            - Coverage by domain-local checked examples, Tests.All, and the
-              all-module proof audit; regressions in just test or CI.
+            - Coverage by domain-local checked examples, Tests/All.bend, universal
+              Bend laws, and independent runtime checks; regressions in just test
+              or CI. Distinguish Bend proof coverage from the retained Lean suite.
             - Bugs, security issues, and material performance regressions.
 
             Inspect existing CI results through the GitHub Actions tools when
             available. State whether checks passed, failed, or are still pending;
-            do not claim to have run tests yourself. Lean verification runs in
-            the separate Lean proofs workflow.
+            do not claim to have run tests yourself. Bend verification runs in
+            the Bend models workflow; the retained Lean reference runs in the
+            separate Lean proofs workflow.
 
             Post a concise review with file/line references, concrete consequences,
             and suggested corrections. If no actionable defects are found, say so.
