@@ -33,6 +33,8 @@ import Kinship.Pedigree
 import Kinship.Ancestry
 import Kinship.Relations
 import Kinship.MultipleBirth
+import Kinship.KIN.Terms
+import Kinship.KIN.Realizes
 
 /-!
 Exhaustive first-party imports for CI, including examples alongside their domains.
