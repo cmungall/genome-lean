@@ -36,6 +36,7 @@ import Kinship.MultipleBirth
 import Kinship.KIN.Terms
 import Kinship.KIN.Realizes
 import Kinship.Examples.ThreeGenerations
+import Kinship.Examples.HalfSiblings
 
 /-!
 Exhaustive first-party imports for CI, including examples alongside their domains.
