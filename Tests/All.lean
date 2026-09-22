@@ -38,6 +38,7 @@ import Kinship.KIN.Realizes
 import Kinship.Examples.ThreeGenerations
 import Kinship.Examples.HalfSiblings
 import Kinship.Examples.Selfing
+import Kinship.Examples.Triplets
 
 /-!
 Exhaustive first-party imports for CI, including examples alongside their domains.
