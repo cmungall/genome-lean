@@ -11,7 +11,7 @@ check_source() {
 
 # Discover sources rather than assuming a fixed set of biological domains. Only
 # dependency/build directories and the audit driver itself are outside the library.
-sources=$(find . \( -path './.git' -o -path './.lake' \) -prune -o \
+sources=$(find . \( -path './.git' -o -path './.lake' -o -path './.bend' \) -prune -o \
   -type f -name '*.lean' ! -path './scripts/Audit.lean' -print | LC_ALL=C sort)
 if [[ -z "$sources" ]]; then
   echo "No first-party Lean sources were found." >&2

@@ -1,18 +1,42 @@
-# Find elan's tools even when its bin directory is absent from the shell PATH.
+# Elan is only needed for the retained Lean reference targets.
 export PATH := env("PATH") + ":" + (env("ELAN_HOME", env("HOME") / ".elan") / "bin")
 
 # List available commands.
 default:
     @just --list
 
-# Check all first-party modules and examples, reject incomplete proofs, and audit axioms.
-test:
-    bash scripts/check.sh
+# Install the exact Bend 2 revision recorded in bend-toolchain (requires Bun).
+setup:
+    bash scripts/setup-bend.sh
 
-# Build every module and example without the additional proof audit.
+# Check every Bend module, prove laws, and run JS and native regression tests.
+test:
+    bash scripts/check-bend.sh
+
+# Check every module and compile the runnable example with clang.
 build:
+    bash scripts/bend.sh Tests/All.bend
+    bash scripts/bend.sh main.bend -o .bend/genome-bend
+
+# Run the toy transcript and ATP examples on the JS backend.
+run:
+    bash scripts/bend.sh main.bend
+
+# Check universal Bend laws independently of the examples.
+proof:
+    bash scripts/bend.sh PROOF.bend
+
+# Build the original Lean reference.
+lean-build:
     lake build
 
-# Download compiled dependencies for the pinned Mathlib version.
-cache:
+# Audit the original Lean proofs and examples.
+lean-test:
+    bash scripts/check.sh
+
+# Download the original pinned Mathlib cache.
+lean-cache:
     lake exe cache get
+
+# Compatibility alias for the Lean cache.
+cache: lean-cache

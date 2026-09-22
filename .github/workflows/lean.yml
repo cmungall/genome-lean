@@ -16,6 +16,6 @@ jobs:
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Fetch pinned Mathlib cache
-        run: just cache
+        run: just lean-cache
       - name: Build and audit every proof
-        run: just test
+        run: just lean-test

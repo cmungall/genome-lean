@@ -1,5 +1,18 @@
 # Coordinate contract
 
+The coordinate semantics below are shared by the Bend implementation and the
+retained Lean reference. The formal notation and theorem names refer to Lean.
+Bend implements these operations in [`Genome/Coord.bend`](../Genome/Coord.bend):
+`Span` stores its `Space`, `valid` checks bounded ordering, and `region` checks
+nonemptiness. `make`/`makeRegion` reject invalid candidates; relations reject
+mismatched spaces. `classifyAllen`, `reverse`, and `append` return `Maybe` values.
+`spanLo`, `spanHi`, and `spanLength` expose the corresponding coordinates.
+
+Bend GIA uses `Intersects`, `Includes`, `Prefix`, and `Suffix` for the overlap,
+containment, starts, and finishes predicates in the table below. The other
+constructors follow their names. Bend does not port all the universal Lean
+theorems cited here; see [verification coverage](bend.md).
+
 `Space` names a finite linear coordinate space and records its length. `Locus S`
 is `Fin S.length`: it identifies an existing base, so the coordinate immediately
 after the final base is not a locus.

@@ -6,18 +6,25 @@ coordinates, sequence data, and gene annotations.
 
 ## Representation
 
-`Composition Element` supplies the number of atoms of each element and a signed
-integer charge. `Element` is a type chosen by the caller; it is not a built-in
-list of six biologically common elements. A concrete model must include every
-element present in its species.
+In Bend, `Composition` supplies a list of `Atom{element, count}` entries and a
+signed `Integer{positive, negative}` charge, interpreted as positive minus
+negative. Element identifiers are arbitrary caller-chosen strings, not a fixed
+list of common elements. Element keys must be unique within a composition.
+A concrete model must include every element present in its species. The Lean
+reference expresses the same mathematical information as `Composition Element`,
+with a caller-chosen element type and an `Int` charge.
 
-Species identity is a separate type, with a function assigning each species its
-composition. Equal formulas do not imply equal species: isomers, protonation
+Species identity is a separate string key, with a finite catalog assigning each
+species its composition. Catalog keys must be unique, and every reaction term
+must resolve to a catalog entry, including zero-coefficient terms. Equal formulas do not imply equal species:
+isomers, protonation
 states, or compartment-specific species may have distinct identities. The MVP
 does not infer identities from formulas or parse chemical formula strings.
 
-`Reaction Species` records nonnegative integer reactant and product coefficients.
-The balance checker operates over finite species and element types. Natural
+`Reaction` records lists of nonnegative integer reactant and product terms.
+Repeated terms add their multiplicities. The balance checker validates the
+catalog and checks all elements found in its compositions. In the Lean reference,
+`Reaction Species` uses functions over finite species and element types. Natural
 numbers on each side keep the two sides explicit; net coefficients are signed
 integers, with products positive and reactants negative. Exact arithmetic avoids
 rounding tolerances.
@@ -30,8 +37,11 @@ for every element e:  sum_s a(s) * n(s,e) = sum_s b(s) * n(s,e)
 charge:               sum_s a(s) * q(s)   = sum_s b(s) * q(s)
 ```
 
-The executable checker is proved equivalent to these conditions. This is a
-claim about the supplied compositions and coefficients; it does not certify
+The Bend checker computes these totals, with a checked law equating its result
+to the conjunction of the atom and charge checks and independent runtime
+regressions. The complete conservation algebra remains proved in the Lean
+reference; see [the migration coverage](bend.md). These are claims about the
+supplied compositions and coefficients; they do not certify
 that imported chemical metadata is correct or complete. Unknown composition
 must not be encoded as zero composition and treated as a successful validation.
 
@@ -61,8 +71,12 @@ catalytic mechanism.
 - A charge-only failure, showing that conserving elemental composition does
   not suffice to establish reaction balance.
 
-These examples are imported by `Tests.All` and checked by `just test`. Public
-`import Biochemistry` provides the library without importing example data.
+The Bend examples are imported by `Tests/All.bend` and checked by `just test`.
+Public `Biochemistry.bend` provides the library without example data. The `.lean`
+examples remain in `Tests.All`, checked by `just lean-test`. Native Bend natural
+numbers and intermediates must fit in `2^48 - 1`; overflow aborts instead of
+wrapping. This runtime bound differs from the arbitrary mathematical naturals
+and integers in Lean.
 
 The ATP example uses the participant formulas and charges recorded in
 [Rhea reaction 13066](https://www.rhea-db.org/rhea/13066):
