@@ -28,7 +28,9 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 1
-          persist-credentials: false
+          # The action fetches the PR branch from this private repository.
+          # Keep the job's contents:read token available for that fetch.
+          persist-credentials: true
 
       - name: Check review credentials
         env:
