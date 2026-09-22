@@ -1,6 +1,6 @@
 name = "genomelean"
 version = "0.1.0"
-defaultTargets = ["Genome", "Biochemistry", "GenomeLean", "Tests"]
+defaultTargets = ["Genome", "Biochemistry", "Kinship", "GenomeLean", "Tests"]
 
 [leanOptions]
 warningAsError = true
@@ -17,6 +17,10 @@ globs = ["Genome", "Genome.+"]
 [[lean_lib]]
 name = "Biochemistry"
 globs = ["Biochemistry", "Biochemistry.+"]
+
+[[lean_lib]]
+name = "Kinship"
+globs = ["Kinship", "Kinship.+"]
 
 [[lean_lib]]
 name = "GenomeLean"

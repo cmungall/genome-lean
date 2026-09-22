@@ -28,6 +28,7 @@ import Biochemistry.Reaction.Basic
 import Biochemistry.Reaction.Balance
 import Biochemistry.Examples.Reactions
 import Biochemistry.Examples.ATPHydrolysis
+import Kinship
 
 /-!
 Exhaustive first-party imports for CI, including examples alongside their domains.
