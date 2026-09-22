@@ -17,6 +17,11 @@ Biochemistry/
     Basic.lean
     Balance.lean
   Examples/                   checked reaction examples
+Kinship.lean                  public kinship imports
+Kinship/
+  Pedigree.lean Ancestry.lean Relations.lean MultipleBirth.lean
+  KIN/                        KIN vocabulary and interpretation
+  Examples/                   checked pedigree examples
 Tests/
   All.lean                    exhaustive imports for CI and proof auditing
 scripts/                      build and audit tooling
@@ -25,8 +30,8 @@ docs/                         model contracts and design documentation
 
 ## Dependency direction
 
-The core of each domain stands alone. In particular, `Biochemistry` does not
-import `Genome`. If both domains later need the same mathematical structure,
+The core of each domain stands alone. In particular, neither `Biochemistry` nor `Kinship`
+imports `Genome`, and neither imports the other. If both domains later need the same mathematical structure,
 extract it when there are concrete uses in both domains. Connections between
 domains, such as gene products participating in reactions, should live in
 explicit integration modules rather than creating cyclic domain dependencies.
