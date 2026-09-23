@@ -28,6 +28,17 @@ import Biochemistry.Reaction.Basic
 import Biochemistry.Reaction.Balance
 import Biochemistry.Examples.Reactions
 import Biochemistry.Examples.ATPHydrolysis
+import Kinship
+import Kinship.Pedigree
+import Kinship.Ancestry
+import Kinship.Relations
+import Kinship.MultipleBirth
+import Kinship.KIN.Terms
+import Kinship.KIN.Realizes
+import Kinship.Examples.ThreeGenerations
+import Kinship.Examples.HalfSiblings
+import Kinship.Examples.Selfing
+import Kinship.Examples.Triplets
 
 /-!
 Exhaustive first-party imports for CI, including examples alongside their domains.

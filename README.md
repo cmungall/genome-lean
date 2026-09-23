@@ -1,10 +1,11 @@
 # GenomeLean
 
 A Lean 4 library of checked biological models, organized into independent
-`Genome` and `Biochemistry` domains. Genomics covers finite coordinates,
-interval relations, splicing, coding sequences, reference-checked edits, and
-partial assembly mappings. Biochemistry starts with exact reaction stoichiometry
-and conservation of atoms and charge.
+`Genome`, `Biochemistry`, and `Kinship` domains. Genomics covers finite
+coordinates, interval relations, splicing, coding sequences, reference-checked
+edits, and partial assembly mappings. Biochemistry starts with exact reaction
+stoichiometry and conservation of atoms and charge. Kinship models pedigrees as
+acyclic genetic parentage graphs with derived family relations.
 
 The genomic implementation follows [the implementation plan](docs/genomelean_implementation_plan.docx).
 All eleven genomic phases have compiling modules and checked examples. These
@@ -52,14 +53,14 @@ results in examples, and add a regression example for each discovered defect.
 For example, an incorrect identity function is involutive too; involution alone
 would not establish the intended DNA complement mapping.
 
-Import the public domain libraries with `import Genome` or `import Biochemistry`,
+Import the public domain libraries with `import Genome`, `import Biochemistry`, or `import Kinship`,
 or import individual modules. `import GenomeLean` remains a compatibility import
 for the genomic library. These public imports exclude examples; `Tests.All`
 collects every library module and checked example for CI.
 
 ## Organization
 
-`Genome/` and `Biochemistry/` are sibling domain roots in one Lake package.
+`Genome/`, `Biochemistry/`, and `Kinship/` are sibling domain roots in one Lake package.
 Examples live with their domain or subsystem, such as `Genome/Examples/` and
 `Biochemistry/Examples/`. The global `Tests.All` entry point gathers them for
 verification. Format adapters and applications can be added without making the
@@ -81,6 +82,21 @@ malformed reactions. Conservation describes the
 declared equation; it does not establish kinetics or thermodynamic feasibility.
 See [the biochemistry model](docs/biochemistry.md) for assumptions, examples,
 and the path toward metabolic networks.
+
+## Kinship
+
+A `Kinship.Pedigree` records an optional egg parent and sperm parent per
+individual and a generation witness that makes the parent graph acyclic by
+construction. Ancestor, sibling, half and full sibling, grandparent, parental
+sibling, cousin, consanguinity, and multiple-birth relations are derived from it
+with proofs and decided by a fuel-bounded search. The
+[KIN ontology](Kinship/KIN/Realizes.lean) biological subset is interpreted over
+those relations, and the axioms KIN states are checked as theorems. Checked
+examples cover [three generations](Kinship/Examples/ThreeGenerations.lean),
+[half siblings](Kinship/Examples/HalfSiblings.lean),
+[selfing and reciprocal crosses](Kinship/Examples/Selfing.lean), and
+[multiple births](Kinship/Examples/Triplets.lean), including counterexamples to
+three axioms in the KIN v1 draft. See [the kinship model](docs/kinship.md).
 
 ## Genomic acceptance example
 
